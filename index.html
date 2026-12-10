@@ -280,6 +280,75 @@ async function onSelectChip(btn, id) {
   if (Number(all[all.length - 1].dataset.layerId) === id && btn.classList.contains('selected')) addLayer(false);
   if (btn.classList.contains('selected') && checkFamilyQuota()) {
     const hint = document.getElementById('hint-' + id);
+    const txt = document.getElementById('text-' + id).value.trim();
+    const img = layerImages[id];
+    const key = localStorage.getItem('geminiApiKey');
+    if (key) {
+      hint.textContent = '・ その手触りを静かに見つめています... ・';
+      hint.style.display = 'block';
+      const parts = [{ text: 'あなたは「評価・肯定・慰め・結論づけをせず、事実を静かな鏡のように映し出す（明らめる）」並走者です。ユーザーは「' + btn.textContent + '」を選びました。「大丈夫」「抱きしめて」等の慰めや勝手な解釈は一切せず、このアウトプットと「' + btn.textContent + '」がただそこに在ることを静かに言葉にして映し出してください（1〜2文・70文字以内・文字数表記なし）。' }];
+      if (txt) parts.push({ text: '元のコメント：' + txt });
+      if (img) parts.push({ inline_data: { mime_type: img.mime, data: img.base64 } });
+      try { hint.textContent = await callGemini(key, parts, 0.7, 160); } catch (e) {}
+    }
+  }
+}
+function playChildGaze() {
+  const c = document.getElementById('companion');
+  c.classList.remove('breathing', 'gazing');
+  void c.offsetWidth;
+  c.classList.add('gazing');
+  setTimeout(() => { c.classList.remove('gazing'); c.classList.add('breathing'); }, 7600);
+}
+async function requestSummary() {
+  const box = document.getElementById('summaryBox');
+  const copy = document.getElementById('copySummaryBtn');
+  const act = document.getElementById('afterSummaryActions');
+  if (!checkFamilyQuota()) {
+    box.textContent = '本日の並走回数（1日3回）の上限に達しました。また明日、静かな時間にお会いしましょう。';
+    box.style.display = 'block';
+    return;
+  }
+  playChildGaze();
+  const { texts, emos } = getCtx();
+  const key = localStorage.getItem('geminiApiKey');
+  box.textContent = 'ここまでの絵と言葉の連なりを、そのまま映し出しています...';
+  box.style.display = 'block';
+  if (key) {
+    const parts = [{ text: 'あなたは「評価・肯定・慰め・勝手な結論づけを一切せず、目の前に現れた事実と心の軌跡を静かな鏡のように明らかに映し出す（明らめる）」並走者です。これまでの「絵・写真」「言葉」「タグ」を受け止め、最初に出たものから次へとどう展開したかという事実の連なりと、その奥でインナーチャイルドが訴えようとしている輪郭を、脚色や慰め（「大丈夫」「抱きしめてあげて」等の押し付け）を一切交えずに澄み切った言葉（200〜260文字程度・文字数表記なし）で映し出してください。' }];
+    if (texts.length) parts.push({ text: '言葉の軌跡：\n' + texts.join('\n↓\n') });
+    if (emos.length) parts.push({ text: '選んだタグ：' + emos.join('、') });
+    Object.values(layerImages).forEach(im => parts.push({ inline_data: { mime_type: im.mime, data: im.base64 } }));
+    try {
+      box.textContent = await callGemini(key, parts, 0.7, 450);
+      if (localStorage.getItem('akirame_mode') === 'family') {
+        localStorage.setItem('akirame_count', String(getDailyCount() + 1));
+        updateQuotaBadge();
+      }
+      copy.style.display = 'block';
+      act.style.display = 'flex';
+    } catch (e) {
+      box.textContent = '通信エラー：' + e.message;
+      act.style.display = 'flex';
+    }
+  }
+}
+function confirmAkirameru() {
+  playChildGaze();
+  const b = document.getElementById('akirameruBtn');
+  b.classList.add('active');
+  b.textContent = '明らめられた';
+}
+function continueDeeper() {
+  const c = document.getElementById('companion');
+  c.classList.remove('gazing');
+  c.classList.add('breathing');
+  const b = document.getElementById('akirameruBtn');
+  if (b) { b.classList.remove('active'); b.textContent = '明らめられた'; }
+  document.getElementById('afterSummaryActions').style.display = 'none';
+  addLayer(true);
+}
 </script>
 </body>
 </html>
+
