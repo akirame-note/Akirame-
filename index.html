@@ -143,3 +143,144 @@ function applyCompanionImage(src) {
   img.src = src; img.style.display = 'block';
   document.getElementById('placeholderText').style.display = 'none';
 }
+async function callGemini(apiKey, parts, temp = 0.7, tokens = 400) {
+  const host = 'generativelanguage.' + 'googleapis.com';
+  const url = 'https://' + host + '/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(apiKey);
+  const res = await fetch(url, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: temp, maxOutputTokens: tokens } })
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error ? data.error.message : 'APIエラー');
+  return data.candidates[0].content.parts[0].text.trim().replace(/[（(]\s*\d+\s*文字\s*[）)]\s*$/g, '').trim();
+}
+function copySummaryText() {
+  navigator.clipboard.writeText(document.getElementById('summaryBox').textContent).then(() => {
+    const b = document.getElementById('copySummaryBtn');
+    b.textContent = 'コピーしました！';
+    setTimeout(() => b.textContent = '総括の言葉をコピーする', 1800);
+  });
+}
+function addLayer(scroll = false) {
+  const id = ++layerCount;
+  const b = document.createElement('div');
+  b.className = 'layer-block'; b.dataset.layerId = id;
+  b.innerHTML = '<div class="input-card"><div class="btn-group">' +
+    '<label class="file-btn">📷 写真を撮る<input type="file" accept="image/*" capture="environment" style="display:none" onchange="previewLayerImage(event,' + id + ')"></label>' +
+    '<label class="file-btn">🖼️ 画像を選ぶ<input type="file" accept="image/*" style="display:none" onchange="previewLayerImage(event,' + id + ')"></label>' +
+    '</div><img class="preview-img" id="img-' + id + '">' +
+    '<textarea class="layer-text" id="text-' + id + '" placeholder="頭の中にあることを、そのまま出して大丈夫…メモを撮っても（なければ書かなくてよい）"></textarea></div>' +
+    '<button class="sense-trigger" id="trigger-' + id + '" onclick="processLayer(' + id + ')">・ みたものから気配とタグを思い浮かべる… ・</button>' +
+    '<div id="answer-' + id + '" style="font-size:13.5px;color:#3c5c6e;background:#f4f8fb;border:1px solid #dce8f0;border-radius:12px;padding:12px 14px;line-height:1.8;display:none;"></div>' +
+    '<div class="emotion-row" id="emotions-' + id + '"></div>' +
+    '<div id="hint-' + id + '" style="font-size:13px;color:#4f6d7d;text-align:center;line-height:1.7;padding:4px 10px;display:none;"></div>';
+  document.getElementById('layersContainer').appendChild(b);
+  if (scroll) setTimeout(() => b.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+}
+function previewLayerImage(e, id) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    const img = document.getElementById('img-' + id);
+    img.src = ev.target.result; img.style.display = 'block';
+    layerImages[id] = { mime: f.type, base64: ev.target.result.split(',')[1] };
+    processLayer(id);
+  };
+  r.readAsDataURL(f);
+}
+function getCtx() {
+  return {
+    texts: Array.from(document.querySelectorAll('.layer-text')).map(t => t.value.trim()).filter(Boolean),
+    emos: [...new Set(Array.from(document.querySelectorAll('.chip.selected')).map(c => c.textContent))]
+  };
+}
+async function processLayer(id) {
+  const trig = document.getElementById('trigger-' + id);
+  const ans = document.getElementById('answer-' + id);
+  const txt = document.getElementById('text-' + id).value.trim();
+  const img = layerImages[id];
+  const key = localStorage.getItem('geminiApiKey');
+  const isQ = /[？?]$/.test(txt);
+  trig.textContent = isQ ? '・ あなたの言葉の奥に耳を澄ませています... ・' : '・ みたものから気配を拾っています... ・';
+  if (!key) { renderChips(id, defaultEmotions); trig.style.display = 'none'; return; }
+  if (isQ) {
+    const { texts, emos } = getCtx();
+    const parts = [{ text: 'あなたは「評価・肯定・慰め・結論づけを一切せず、目の前の事実と心の動きを静かな鏡のように映し出す（明らめる）」並走者です。「大丈夫」「抱きしめて」等の安易な慰めや勝手な結論づけは厳禁です。これまでの絵・言葉・タグの事実だけを繋ぎ、本音を見つめられる静かな視点（3文・130文字以内・文字数表記なし）を返してください。' }];
+    if (texts.length) parts.push({ text: 'これまでの言葉：\n' + texts.join('\n') });
+    if (emos.length) parts.push({ text: '選んだタグ：' + emos.join('、') });
+    parts.push({ text: '今回の問い：' + txt });
+    Object.values(layerImages).forEach(im => parts.push({ inline_data: { mime_type: im.mime, data: im.base64 } }));
+    try { ans.textContent = await callGemini(key, parts, 0.7, 350); } catch (e) { ans.textContent = '通信エラー：' + e.message; }
+    ans.style.display = 'block'; trig.style.display = 'none'; addLayer(true); return;
+  }
+  const parts = [{ text: 'あなたは静かな鏡のような並走者です。絵・写真の見たままの情景・質感やコメントの事実をそのままくみ取り、ネガティブにもポジティブにも偏らず勝手に結論づけず、見たままの様子や空気感を表す短い言葉（各3〜10文字）を6つ生成してください。前置き文や番号は一切書かず、単語・短いフレーズだけを「、」区切りで6つ出力してください。' }];
+  if (txt) parts.push({ text: 'コメント：' + txt });
+  if (img) parts.push({ inline_data: { mime_type: img.mime, data: img.base64 } });
+  try {
+    const raw = await callGemini(key, parts, 0.7, 150);
+    const list = raw.replace(/^.*[:：]\s*/g, '').replace(/[「」『』・\d\.]/g, '').split(/[、,\n]+/).map(s => s.trim()).filter(s => s && s.length <= 14).slice(0, 6);
+    renderChips(id, list.length ? list : defaultEmotions);
+  } catch (e) { renderChips(id, defaultEmotions); }
+  trig.style.display = 'none';
+}
+function renderChips(id, list) {
+  document.getElementById('emotions-' + id).innerHTML = list.map(e => '<button class="chip" onclick="onSelectChip(this,' + id + ')">' + e + '</button>').join('');
+}
+async function onSelectChip(btn, id) {
+  btn.classList.toggle('selected');
+  const all = document.querySelectorAll('.layer-block');
+  if (Number(all[all.length - 1].dataset.layerId) === id && btn.classList.contains('selected')) addLayer(false);
+  if (btn.classList.contains('selected')) {
+    const hint = document.getElementById('hint-' + id);
+    const txt = document.getElementById('text-' + id).value.trim();
+    const img = layerImages[id];
+    const key = localStorage.getItem('geminiApiKey');
+    if (key) {
+      hint.textContent = '・ その手触りを静かに見つめています... ・'; hint.style.display = 'block';
+      const parts = [{ text: 'あなたは「評価・肯定・慰め・結論づけをせず、事実を静かな鏡のように映し出す（明らめる）」並走者です。ユーザーは「' + btn.textContent + '」を選びました。「大丈夫」「抱きしめて」等の慰めや勝手な解釈は一切せず、このアウトプットと「' + btn.textContent + '」がただそこに在ることを静かに言葉にして映し出してください（1〜2文・70文字以内・文字数表記なし）。' }];
+      if (txt) parts.push({ text: '元のコメント：' + txt });
+      if (img) parts.push({ inline_data: { mime_type: img.mime, data: img.base64 } });
+      try { hint.textContent = await callGemini(key, parts, 0.7, 160); } catch (e) {}
+    }
+  }
+}
+function playChildGaze() {
+  const c = document.getElementById('companion');
+  c.classList.remove('breathing', 'gazing'); void c.offsetWidth; c.classList.add('gazing');
+  setTimeout(() => { c.classList.remove('gazing'); c.classList.add('breathing'); }, 7600);
+}
+async function requestSummary() {
+  playChildGaze();
+  const box = document.getElementById('summaryBox');
+  const copy = document.getElementById('copySummaryBtn');
+  const act = document.getElementById('afterSummaryActions');
+  const { texts, emos } = getCtx();
+  const key = localStorage.getItem('geminiApiKey');
+  box.textContent = 'ここまでの絵と言葉の連なりを、そのまま映し出しています...'; box.style.display = 'block';
+  if (key) {
+    const parts = [{ text: 'あなたは「評価・肯定・慰め・勝手な結論づけを一切せず、目の前に現れた事実と心の軌跡を静かな鏡のように明らかに映し出す（明らめる）」並走者です。これまでの「絵・写真」「言葉」「タグ」を受け止め、最初に出たものから次へとどう展開したかという事実の連なりと、その奥でインナーチャイルドが訴えようとしている輪郭を、脚色や慰め（「大丈夫」「抱きしめてあげて」等の押し付け）を一切交えずに澄み切った言葉（200〜260文字程度・文字数表記なし）で映し出してください。' }];
+    if (texts.length) parts.push({ text: '言葉の軌跡：\n' + texts.join('\n↓\n') });
+    if (emos.length) parts.push({ text: '選んだタグ：' + emos.join('、') });
+    Object.values(layerImages).forEach(im => parts.push({ inline_data: { mime_type: im.mime, data: im.base64 } }));
+    try {
+      box.textContent = await callGemini(key, parts, 0.7, 450);
+      copy.style.display = 'block'; act.style.display = 'flex';
+    } catch (e) { box.textContent = '通信エラー：' + e.message; act.style.display = 'flex'; }
+  }
+}
+function confirmAkirameru() {
+  playChildGaze();
+  const b = document.getElementById('akirameruBtn');
+  b.classList.add('active'); b.textContent = '明らめられた';
+}
+function continueDeeper() {
+  const c = document.getElementById('companion');
+  c.classList.remove('gazing'); c.classList.add('breathing');
+  const b = document.getElementById('akirameruBtn');
+  if (b) { b.classList.remove('active'); b.textContent = '明らめられた'; }
+  document.getElementById('afterSummaryActions').style.display = 'none';
+  addLayer(true);
+}
+</script>
+</body>
+</html>
