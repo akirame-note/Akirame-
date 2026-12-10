@@ -6,7 +6,8 @@
 <title>明らかに</title>
 <style>
   body { margin: 0; padding: 16px 16px 64px; background: #fff; color: #444; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; min-height: 100vh; box-sizing: border-box; }
-  .top-bar { width: 100%; max-width: 400px; display: flex; justify-content: flex-end; }
+  .top-bar { width: 100%; max-width: 400px; display: flex; justify-content: space-between; align-items: center; }
+  .quota-badge { font-size: 11px; color: #8aa3b0; }
   .settings-btn { background: none; border: none; font-size: 18px; color: #8aa3b0; cursor: pointer; padding: 6px; }
   .key-panel { width: 100%; max-width: 400px; background: #f7f9fa; border: 1px solid #dce6eb; border-radius: 12px; padding: 12px; margin: 6px 0 12px; display: none; flex-direction: column; gap: 8px; box-sizing: border-box; }
   .key-panel.open { display: flex; }
@@ -38,22 +39,32 @@
   .btn-summary.active { background: #3b6e8c; color: #fff; }
   .sub-actions { width: 100%; display: flex; gap: 10px; }
   .btn-sub { flex: 1; padding: 10px; background: none; border: 1px solid #e0e0e0; border-radius: 20px; font-size: 12.5px; color: #777; cursor: pointer; }
+  .pass-box { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 260px; margin-top: 8px; }
+  .pass-input { padding: 11px 14px; border: 1px solid #ccdbe3; border-radius: 20px; font-size: 14px; text-align: center; outline: none; }
 </style>
 </head>
 <body>
-  <div id="introOverlay" onclick="closeIntro()" style="position:fixed;inset:0;background:#fff;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;transition:opacity 0.8s ease;">
-    <div id="introCompanion" class="companion-box breathing" style="margin-bottom:24px;">
+  <div id="introOverlay" style="position:fixed;inset:0;background:#fff;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;transition:opacity 0.8s ease;">
+    <div id="introCompanion" class="companion-box breathing" style="margin-bottom:20px;">
       <img id="introImg" style="width:100%;height:100%;object-fit:contain;display:none;mix-blend-mode:multiply;">
       <span id="introPlaceholder" style="font-size:13px;color:#8aa3b0;letter-spacing:0.12em;">明らかに</span>
     </div>
-    <p id="typewriterText" style="font-size:14.5px;line-height:2.1;color:#4a6370;min-height:150px;max-width:340px;white-space:pre-wrap;margin:0 0 28px;"></p>
-    <button id="startAppBtn" onclick="closeIntro()" style="padding:11px 32px;background:#eef5f8;color:#3b6e8c;border:1px solid #cce0eb;border-radius:22px;font-size:13.5px;cursor:pointer;">はじめる</button>
+    <p id="typewriterText" style="font-size:14px;line-height:2.0;color:#4a6370;min-height:140px;max-width:340px;white-space:pre-wrap;margin:0 0 22px;"></p>
+    <div id="passArea" class="pass-box" style="display:none;">
+      <input type="text" id="passInput" class="pass-input" placeholder="合言葉を入力">
+      <button onclick="unlockWithPass()" style="padding:11px 28px;background:#3b6e8c;color:#fff;border:none;border-radius:22px;font-size:13.5px;cursor:pointer;">ノートを開く</button>
+      <span id="passMsg" style="font-size:12px;color:#b85c5c;"></span>
+    </div>
+    <button id="startAppBtn" onclick="closeIntro()" style="display:none;padding:11px 32px;background:#eef5f8;color:#3b6e8c;border:1px solid #cce0eb;border-radius:22px;font-size:13.5px;cursor:pointer;">はじめる</button>
   </div>
-  <div class="top-bar"><button class="settings-btn" onclick="toggleKeyPanel()">⚙️</button></div>
+  <div class="top-bar">
+    <span class="quota-badge" id="quotaBadge"></span>
+    <button class="settings-btn" onclick="toggleKeyPanel()">⚙️</button>
+  </div>
   <div class="key-panel" id="keyPanel">
-    <span style="font-size:11.5px;color:#5c7685;">AIの鍵を貼り付けて決定を押してください</span>
+    <span style="font-size:11.5px;color:#5c7685;">自分専用の鍵を設定（設定後は表示が隠れます）</span>
     <div class="key-input-row">
-      <input type="text" class="key-input" id="apiKeyInput" placeholder="ここに鍵を貼り付け...">
+      <input type="password" class="key-input" id="apiKeyInput" placeholder="新しい鍵を貼り付け...">
       <button class="key-save-btn" onclick="saveApiKey()">決定</button>
     </div>
     <span id="keyStatus" style="font-size:11px;color:#3b6e8c;"></span>
@@ -69,19 +80,58 @@
   <button class="add-layer-btn" onclick="addLayer(true)">＋ 次のアウトプットを重ねる</button>
   <div class="summary-area"></div>
 <script>
+const ENC_KEY =;
+const DAILY_LIMIT = 3;
 const defaultEmotions = ['静かな気配', '胸の奥の願い', '言葉にならない揺れ', '小さな温もり', 'そっと見つめる', 'まだ霧の中'];
 const introMessage = "心の奥で何かを訴えている、インナーチャイルド（小さな自分）。\nユング心理学でも、無意識の声を絵や言葉にして意識化することで心が統合されると考えられています。\n評価せず、ただ明らかに見る（＝明らめる）ための静かな並走ノート。";
 let layerCount = 0;
 const layerImages = {};
+function decodeFamilyKey(pass) {
+  let out = '';
+  for (let i = 0; i < ENC_KEY.length; i++) {
+    out += String.fromCharCode(ENC_KEY[i] ^ pass.charCodeAt(i % pass.length));
+  }
+  return out;
+}
+
+function getTodayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+}
+
+function getDailyCount() {
+  const savedDate = localStorage.getItem('akirame_date');
+  if (savedDate !== getTodayStr()) {
+    localStorage.setItem('akirame_date', getTodayStr());
+    localStorage.setItem('akirame_count', '0');
+    return 0;
+  }
+  return Number(localStorage.getItem('akirame_count') || '0');
+}
+
+function updateQuotaBadge() {
+  const badge = document.getElementById('quotaBadge');
+  if (!badge) return;
+  const isFamily = localStorage.getItem('akirame_mode') === 'family';
+  if (isFamily) {
+    const left = Math.max(0, DAILY_LIMIT - getDailyCount());
+    badge.textContent = '本日の残り並走：' + left + '回';
+  } else {
+    badge.textContent = '';
+  }
+}
 
 window.onload = function() {
   const savedImg = localStorage.getItem('companionImage');
   if (savedImg) applyCompanionImage(savedImg);
   const savedKey = localStorage.getItem('geminiApiKey');
   if (savedKey) {
-    document.getElementById('apiKeyInput').value = savedKey;
-    document.getElementById('keyStatus').textContent = '※鍵は保存されています';
+    document.getElementById('keyStatus').textContent = '※鍵は安全に保存されています';
+    document.getElementById('startAppBtn').style.display = 'inline-block';
+  } else {
+    document.getElementById('passArea').style.display = 'flex';
   }
+  updateQuotaBadge();
   if (savedImg) {
     const ii = document.getElementById('introImg');
     ii.src = savedImg; ii.style.display = 'block';
@@ -94,7 +144,7 @@ window.onload = function() {
       clearInterval(timer);
       document.getElementById('introCompanion').classList.remove('breathing');
     }
-  }, 70);
+  }, 65);
   document.querySelector('.summary-area').innerHTML = `
     <button class="btn-summary" id="reviewBtn" onclick="requestSummary()">ここまでの並走の総括を受け取る</button>
     <div class="summary-box" id="summaryBox"></div>
@@ -106,6 +156,19 @@ window.onload = function() {
   addLayer(false);
 };
 
+function unlockWithPass() {
+  const pass = document.getElementById('passInput').value.trim();
+  const key = decodeFamilyKey(pass);
+  if (key.startsWith('AQ.') || key.startsWith('AIza')) {
+    localStorage.setItem('geminiApiKey', key);
+    localStorage.setItem('akirame_mode', 'family');
+    updateQuotaBadge();
+    closeIntro();
+  } else {
+    document.getElementById('passMsg').textContent = '合言葉が違います';
+  }
+}
+
 function closeIntro() {
   const o = document.getElementById('introOverlay');
   if (!o) return;
@@ -115,9 +178,13 @@ function closeIntro() {
 function toggleKeyPanel() { document.getElementById('keyPanel').classList.toggle('open'); }
 function saveApiKey() {
   const val = document.getElementById('apiKeyInput').value.trim();
+  if (!val) return;
   localStorage.setItem('geminiApiKey', val);
-  document.getElementById('keyStatus').textContent = val ? '保存しました！' : '鍵を消去しました';
-  setTimeout(() => document.getElementById('keyPanel').classList.remove('open'), 900);
+  localStorage.setItem('akirame_mode', 'owner');
+  document.getElementById('apiKeyInput').value = '';
+  document.getElementById('keyStatus').textContent = '保存しました（表示は非表示になります）';
+  updateQuotaBadge();
+  setTimeout(() => document.getElementById('keyPanel').classList.remove('open'), 1000);
 }
 function setCompanionImage(e) {
   const file = e.target.files[0];
@@ -194,9 +261,17 @@ function getCtx() {
     emos: [...new Set(Array.from(document.querySelectorAll('.chip.selected')).map(c => c.textContent))]
   };
 }
+function checkFamilyQuota() {
+  if (localStorage.getItem('akirame_mode') !== 'family') return true;
+  return getDailyCount() < DAILY_LIMIT;
+}
 async function processLayer(id) {
   const trig = document.getElementById('trigger-' + id);
   const ans = document.getElementById('answer-' + id);
+  if (!checkFamilyQuota()) {
+    ans.textContent = '本日の並走回数（1日3回）の上限に達しました。また明日、静かな時間にお会いしましょう。';
+    ans.style.display = 'block'; trig.style.display = 'none'; return;
+  }
   const txt = document.getElementById('text-' + id).value.trim();
   const img = layerImages[id];
   const key = localStorage.getItem('geminiApiKey');
@@ -221,66 +296,3 @@ async function processLayer(id) {
     const list = raw.replace(/^.*[:：]\s*/g, '').replace(/[「」『』・\d\.]/g, '').split(/[、,\n]+/).map(s => s.trim()).filter(s => s && s.length <= 14).slice(0, 6);
     renderChips(id, list.length ? list : defaultEmotions);
   } catch (e) { renderChips(id, defaultEmotions); }
-  trig.style.display = 'none';
-}
-function renderChips(id, list) {
-  document.getElementById('emotions-' + id).innerHTML = list.map(e => '<button class="chip" onclick="onSelectChip(this,' + id + ')">' + e + '</button>').join('');
-}
-async function onSelectChip(btn, id) {
-  btn.classList.toggle('selected');
-  const all = document.querySelectorAll('.layer-block');
-  if (Number(all[all.length - 1].dataset.layerId) === id && btn.classList.contains('selected')) addLayer(false);
-  if (btn.classList.contains('selected')) {
-    const hint = document.getElementById('hint-' + id);
-    const txt = document.getElementById('text-' + id).value.trim();
-    const img = layerImages[id];
-    const key = localStorage.getItem('geminiApiKey');
-    if (key) {
-      hint.textContent = '・ その手触りを静かに見つめています... ・'; hint.style.display = 'block';
-      const parts = [{ text: 'あなたは「評価・肯定・慰め・結論づけをせず、事実を静かな鏡のように映し出す（明らめる）」並走者です。ユーザーは「' + btn.textContent + '」を選びました。「大丈夫」「抱きしめて」等の慰めや勝手な解釈は一切せず、このアウトプットと「' + btn.textContent + '」がただそこに在ることを静かに言葉にして映し出してください（1〜2文・70文字以内・文字数表記なし）。' }];
-      if (txt) parts.push({ text: '元のコメント：' + txt });
-      if (img) parts.push({ inline_data: { mime_type: img.mime, data: img.base64 } });
-      try { hint.textContent = await callGemini(key, parts, 0.7, 160); } catch (e) {}
-    }
-  }
-}
-function playChildGaze() {
-  const c = document.getElementById('companion');
-  c.classList.remove('breathing', 'gazing'); void c.offsetWidth; c.classList.add('gazing');
-  setTimeout(() => { c.classList.remove('gazing'); c.classList.add('breathing'); }, 7600);
-}
-async function requestSummary() {
-  playChildGaze();
-  const box = document.getElementById('summaryBox');
-  const copy = document.getElementById('copySummaryBtn');
-  const act = document.getElementById('afterSummaryActions');
-  const { texts, emos } = getCtx();
-  const key = localStorage.getItem('geminiApiKey');
-  box.textContent = 'ここまでの絵と言葉の連なりを、そのまま映し出しています...'; box.style.display = 'block';
-  if (key) {
-    const parts = [{ text: 'あなたは「評価・肯定・慰め・勝手な結論づけを一切せず、目の前に現れた事実と心の軌跡を静かな鏡のように明らかに映し出す（明らめる）」並走者です。これまでの「絵・写真」「言葉」「タグ」を受け止め、最初に出たものから次へとどう展開したかという事実の連なりと、その奥でインナーチャイルドが訴えようとしている輪郭を、脚色や慰め（「大丈夫」「抱きしめてあげて」等の押し付け）を一切交えずに澄み切った言葉（200〜260文字程度・文字数表記なし）で映し出してください。' }];
-    if (texts.length) parts.push({ text: '言葉の軌跡：\n' + texts.join('\n↓\n') });
-    if (emos.length) parts.push({ text: '選んだタグ：' + emos.join('、') });
-    Object.values(layerImages).forEach(im => parts.push({ inline_data: { mime_type: im.mime, data: im.base64 } }));
-    try {
-      box.textContent = await callGemini(key, parts, 0.7, 450);
-      copy.style.display = 'block'; act.style.display = 'flex';
-    } catch (e) { box.textContent = '通信エラー：' + e.message; act.style.display = 'flex'; }
-  }
-}
-function confirmAkirameru() {
-  playChildGaze();
-  const b = document.getElementById('akirameruBtn');
-  b.classList.add('active'); b.textContent = '明らめられた';
-}
-function continueDeeper() {
-  const c = document.getElementById('companion');
-  c.classList.remove('gazing'); c.classList.add('breathing');
-  const b = document.getElementById('akirameruBtn');
-  if (b) { b.classList.remove('active'); b.textContent = '明らめられた'; }
-  document.getElementById('afterSummaryActions').style.display = 'none';
-  addLayer(true);
-}
-</script>
-</body>
-</html>
