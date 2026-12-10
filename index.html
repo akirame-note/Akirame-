@@ -7,7 +7,7 @@
 <style>
   body { margin: 0; padding: 16px 16px 64px; background: #fff; color: #444; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; min-height: 100vh; box-sizing: border-box; }
   .top-bar { width: 100%; max-width: 400px; display: flex; justify-content: flex-end; }
-  .settings-btn { background: none; border: none; font-size: 16px; color: #bbb; cursor: pointer; padding: 4px; }
+  .settings-btn { background: none; border: none; font-size: 18px; color: #8aa3b0; cursor: pointer; padding: 6px; }
   .key-panel { width: 100%; max-width: 400px; background: #f7f9fa; border: 1px solid #dce6eb; border-radius: 12px; padding: 12px; margin: 6px 0 12px; display: none; flex-direction: column; gap: 8px; box-sizing: border-box; }
   .key-panel.open { display: flex; }
   .key-input-row { display: flex; gap: 8px; }
@@ -47,7 +47,7 @@
       <span id="introPlaceholder" style="font-size:13px;color:#8aa3b0;letter-spacing:0.12em;">明らかに</span>
     </div>
     <p id="typewriterText" style="font-size:14.5px;line-height:2.1;color:#4a6370;min-height:150px;max-width:340px;white-space:pre-wrap;margin:0 0 28px;"></p>
-    <button id="startAppBtn" onclick="closeIntro()" style="opacity:0;transition:opacity 0.8s ease;padding:11px 32px;background:#eef5f8;color:#3b6e8c;border:1px solid #cce0eb;border-radius:22px;font-size:13.5px;cursor:pointer;">はじめる</button>
+    <button id="startAppBtn" onclick="closeIntro()" style="padding:11px 32px;background:#eef5f8;color:#3b6e8c;border:1px solid #cce0eb;border-radius:22px;font-size:13.5px;cursor:pointer;">はじめる</button>
   </div>
   <div class="top-bar"><button class="settings-btn" onclick="toggleKeyPanel()">⚙️</button></div>
   <div class="key-panel" id="keyPanel">
@@ -93,7 +93,6 @@ window.onload = function() {
     if (i >= introMessage.length) {
       clearInterval(timer);
       document.getElementById('introCompanion').classList.remove('breathing');
-      document.getElementById('startAppBtn').style.opacity = '1';
     }
   }, 70);
   document.querySelector('.summary-area').innerHTML = `
@@ -141,3 +140,6 @@ function setCompanionImage(e) {
 }
 function applyCompanionImage(src) {
   const img = document.getElementById('companionImg');
+  img.src = src; img.style.display = 'block';
+  document.getElementById('placeholderText').style.display = 'none';
+}
