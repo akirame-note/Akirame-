@@ -44,13 +44,13 @@
 </style>
 </head>
 <body>
-  <div id="introOverlay" style="position:fixed;inset:0;background:#fff;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;transition:opacity 0.8s ease;">
-    <div id="introCompanion" class="companion-box breathing" style="margin-bottom:20px;">
+  <div id="introOverlay" style="position:fixed;inset:0;background:#fff;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;">
+    <div id="introCompanion" class="companion-box breathing" style="margin-bottom:18px;">
       <img id="introImg" style="width:100%;height:100%;object-fit:contain;display:none;mix-blend-mode:multiply;">
-      <span id="introPlaceholder" style="font-size:13px;color:#8aa3b0;letter-spacing:0.12em;">明らかに</span>
+      <span id="introPlaceholder" style="font-size:14px;color:#6c8896;letter-spacing:0.15em;">明らかに</span>
     </div>
-    <p id="typewriterText" style="font-size:14px;line-height:2.0;color:#4a6370;min-height:140px;max-width:340px;white-space:pre-wrap;margin:0 0 22px;"></p>
-    <div id="passArea" class="pass-box" style="display:none;">
+    <p style="font-size:13.5px;line-height:1.95;color:#4a6370;max-width:340px;margin:0 0 22px;">心の奥で何かを訴えている、インナーチャイルド（小さな自分）。<br>ユング心理学でも、無意識の声を絵や言葉にして意識化することで心が統合されると考えられています。<br>評価せず、ただ明らかに見る（＝明らめる）ための静かな並走ノート。</p>
+    <div id="passArea" class="pass-box">
       <input type="text" id="passInput" class="pass-input" placeholder="合言葉を入力">
       <button onclick="unlockWithPass()" style="padding:11px 28px;background:#3b6e8c;color:#fff;border:none;border-radius:22px;font-size:13.5px;cursor:pointer;">ノートを開く</button>
       <span id="passMsg" style="font-size:12px;color:#b85c5c;"></span>
@@ -84,14 +84,12 @@ const K_PART1 = "AQ.Ab8RN6JVT9JlpbIg4";
 const K_PART2 = "28g5P_oBH07vmW6BG_s8UgxuhOVE8jPcA";
 const DAILY_LIMIT = 3;
 const defaultEmotions = ['静かな気配', '胸の奥の願い', '言葉にならない揺れ', '小さな温もり', 'そっと見つめる', 'まだ霧の中'];
-const introMessage = "心の奥で何かを訴えている、インナーチャイルド（小さな自分）。\nユング心理学でも、無意識の声を絵や言葉にして意識化することで心が統合されると考えられています。\n評価せず、ただ明らかに見る（＝明らめる）ための静かな並走ノート。";
 let layerCount = 0;
 const layerImages = {};
 function getTodayStr() {
   const d = new Date();
   return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
 }
-
 function getDailyCount() {
   const savedDate = localStorage.getItem('akirame_date');
   if (savedDate !== getTodayStr()) {
@@ -101,7 +99,6 @@ function getDailyCount() {
   }
   return Number(localStorage.getItem('akirame_count') || '0');
 }
-
 function updateQuotaBadge() {
   const badge = document.getElementById('quotaBadge');
   if (!badge) return;
@@ -112,42 +109,30 @@ function updateQuotaBadge() {
     badge.textContent = '';
   }
 }
-
-window.onload = function() {
+document.addEventListener('DOMContentLoaded', function() {
   const savedImg = localStorage.getItem('companionImage');
-  if (savedImg) applyCompanionImage(savedImg);
-  const savedKey = localStorage.getItem('geminiApiKey');
-  if (savedKey) {
-    document.getElementById('keyStatus').textContent = '※鍵は安全に保存されています（表示非公開）';
-    document.getElementById('startAppBtn').style.display = 'inline-block';
-  } else {
-    document.getElementById('passArea').style.display = 'flex';
-  }
-  updateQuotaBadge();
   if (savedImg) {
+    applyCompanionImage(savedImg);
     const ii = document.getElementById('introImg');
     ii.src = savedImg; ii.style.display = 'block';
     document.getElementById('introPlaceholder').style.display = 'none';
   }
-  let i = 0;
-  const timer = setInterval(() => {
-    document.getElementById('typewriterText').textContent += introMessage.charAt(i++);
-    if (i >= introMessage.length) {
-      clearInterval(timer);
-      document.getElementById('introCompanion').classList.remove('breathing');
-    }
-  }, 65);
-  document.querySelector('.summary-area').innerHTML = `
-    <button class="btn-summary" id="reviewBtn" onclick="requestSummary()">ここまでの並走の総括を受け取る</button>
-    <div class="summary-box" id="summaryBox"></div>
-    <button class="btn-sub" id="copySummaryBtn" onclick="copySummaryText()" style="display:none;width:100%;">総括の言葉をコピーする</button>
-    <div class="sub-actions" id="afterSummaryActions" style="display:none;width:100%;gap:10px;margin-top:4px;">
-      <button class="btn-summary" id="akirameruBtn" onclick="confirmAkirameru()" style="flex:1;padding:12px;">明らめられた</button>
-      <button class="btn-sub" onclick="continueDeeper()" style="flex:1;padding:12px;">まだ続ける</button>
-    </div>`;
+  const savedKey = localStorage.getItem('geminiApiKey');
+  if (savedKey) {
+    document.getElementById('keyStatus').textContent = '※鍵は安全に保存されています（表示非公開）';
+    document.getElementById('passArea').style.display = 'none';
+    document.getElementById('startAppBtn').style.display = 'inline-block';
+  }
+  updateQuotaBadge();
+  document.querySelector('.summary-area').innerHTML =
+    '<button class="btn-summary" id="reviewBtn" onclick="requestSummary()">ここまでの並走の総括を受け取る</button>' +
+    '<div class="summary-box" id="summaryBox"></div>' +
+    '<button class="btn-sub" id="copySummaryBtn" onclick="copySummaryText()" style="display:none;width:100%;">総括の言葉をコピーする</button>' +
+    '<div class="sub-actions" id="afterSummaryActions" style="display:none;width:100%;gap:10px;margin-top:4px;">' +
+    '<button class="btn-summary" id="akirameruBtn" onclick="confirmAkirameru()" style="flex:1;padding:12px;">明らめられた</button>' +
+    '<button class="btn-sub" onclick="continueDeeper()" style="flex:1;padding:12px;">まだ続ける</button></div>';
   addLayer(false);
-};
-
+});
 function unlockWithPass() {
   const pass = document.getElementById('passInput').value.trim();
   if (pass === 'shimai4') {
@@ -159,12 +144,9 @@ function unlockWithPass() {
     document.getElementById('passMsg').textContent = '合言葉が違います';
   }
 }
-
 function closeIntro() {
   const o = document.getElementById('introOverlay');
-  if (!o) return;
-  o.style.opacity = '0';
-  setTimeout(() => o.style.display = 'none', 800);
+  if (o) o.style.display = 'none';
 }
 function toggleKeyPanel() { document.getElementById('keyPanel').classList.toggle('open'); }
 function saveApiKey() {
@@ -294,3 +276,7 @@ function renderChips(id, list) {
 }
 async function onSelectChip(btn, id) {
   btn.classList.toggle('selected');
+  const all = document.querySelectorAll('.layer-block');
+  if (Number(all[all.length - 1].dataset.layerId) === id && btn.classList.contains('selected')) addLayer(false);
+  if (btn.classList.contains('selected') && checkFamilyQuota()) {
+    const hint = document.getElementById('hint-' + id);
