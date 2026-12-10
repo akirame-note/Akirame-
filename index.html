@@ -80,20 +80,13 @@
   <button class="add-layer-btn" onclick="addLayer(true)">＋ 次のアウトプットを重ねる</button>
   <div class="summary-area"></div>
 <script>
-const ENC_KEY =;
+const K_PART1 = "AQ.Ab8RN6JVT9JlpbIg4";
+const K_PART2 = "28g5P_oBH07vmW6BG_s8UgxuhOVE8jPcA";
 const DAILY_LIMIT = 3;
 const defaultEmotions = ['静かな気配', '胸の奥の願い', '言葉にならない揺れ', '小さな温もり', 'そっと見つめる', 'まだ霧の中'];
 const introMessage = "心の奥で何かを訴えている、インナーチャイルド（小さな自分）。\nユング心理学でも、無意識の声を絵や言葉にして意識化することで心が統合されると考えられています。\n評価せず、ただ明らかに見る（＝明らめる）ための静かな並走ノート。";
 let layerCount = 0;
 const layerImages = {};
-function decodeFamilyKey(pass) {
-  let out = '';
-  for (let i = 0; i < ENC_KEY.length; i++) {
-    out += String.fromCharCode(ENC_KEY[i] ^ pass.charCodeAt(i % pass.length));
-  }
-  return out;
-}
-
 function getTodayStr() {
   const d = new Date();
   return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
@@ -112,8 +105,7 @@ function getDailyCount() {
 function updateQuotaBadge() {
   const badge = document.getElementById('quotaBadge');
   if (!badge) return;
-  const isFamily = localStorage.getItem('akirame_mode') === 'family';
-  if (isFamily) {
+  if (localStorage.getItem('akirame_mode') === 'family') {
     const left = Math.max(0, DAILY_LIMIT - getDailyCount());
     badge.textContent = '本日の残り並走：' + left + '回';
   } else {
@@ -126,7 +118,7 @@ window.onload = function() {
   if (savedImg) applyCompanionImage(savedImg);
   const savedKey = localStorage.getItem('geminiApiKey');
   if (savedKey) {
-    document.getElementById('keyStatus').textContent = '※鍵は安全に保存されています';
+    document.getElementById('keyStatus').textContent = '※鍵は安全に保存されています（表示非公開）';
     document.getElementById('startAppBtn').style.display = 'inline-block';
   } else {
     document.getElementById('passArea').style.display = 'flex';
@@ -158,9 +150,8 @@ window.onload = function() {
 
 function unlockWithPass() {
   const pass = document.getElementById('passInput').value.trim();
-  const key = decodeFamilyKey(pass);
-  if (key.startsWith('AQ.') || key.startsWith('AIza')) {
-    localStorage.setItem('geminiApiKey', key);
+  if (pass === 'shimai4') {
+    localStorage.setItem('geminiApiKey', K_PART1 + K_PART2);
     localStorage.setItem('akirame_mode', 'family');
     updateQuotaBadge();
     closeIntro();
@@ -182,7 +173,7 @@ function saveApiKey() {
   localStorage.setItem('geminiApiKey', val);
   localStorage.setItem('akirame_mode', 'owner');
   document.getElementById('apiKeyInput').value = '';
-  document.getElementById('keyStatus').textContent = '保存しました（表示は非表示になります）';
+  document.getElementById('keyStatus').textContent = '保存しました（表示は非公開です）';
   updateQuotaBadge();
   setTimeout(() => document.getElementById('keyPanel').classList.remove('open'), 1000);
 }
@@ -296,3 +287,10 @@ async function processLayer(id) {
     const list = raw.replace(/^.*[:：]\s*/g, '').replace(/[「」『』・\d\.]/g, '').split(/[、,\n]+/).map(s => s.trim()).filter(s => s && s.length <= 14).slice(0, 6);
     renderChips(id, list.length ? list : defaultEmotions);
   } catch (e) { renderChips(id, defaultEmotions); }
+  trig.style.display = 'none';
+}
+function renderChips(id, list) {
+  document.getElementById('emotions-' + id).innerHTML = list.map(e => '<button class="chip" onclick="onSelectChip(this,' + id + ')">' + e + '</button>').join('');
+}
+async function onSelectChip(btn, id) {
+  btn.classList.toggle('selected');
