@@ -286,7 +286,7 @@ async function onSelectChip(btn, id) {
     if (key) {
       hint.textContent = '・ その手触りを静かに見つめています... ・';
       hint.style.display = 'block';
-      const parts = [{ text: 'あなたは「評価・肯定・慰め・結論づけをせず、事実を静かな鏡のように映し出す（明らめる）」並走者です。ユーザーは「' + btn.textContent + '」を選びました。「大丈夫」「抱きしめて」等の慰めや勝手な解釈は一切せず、このアウトプットと「' + btn.textContent + '」がただそこに在ることを静かに言葉にして映し出してください（1〜2文・70文字以内・文字数表記なし）。' }];
+      const parts = [{ text: 'あなたは「評価・肯定・慰め・結論づけをせず、事実を静かな鏡のように映し出す（明らめる）」並走者です。ユーザーは「' + btn.textContent + '」を選びました。慰めや勝手な解釈は一切せず、このアウトプットと感覚がただそこに在ることを静かに映し出してください（1〜2文・70文字以内・文字数表記なし）。' }];
       if (txt) parts.push({ text: '元のコメント：' + txt });
       if (img) parts.push({ inline_data: { mime_type: img.mime, data: img.base64 } });
       try { hint.textContent = await callGemini(key, parts, 0.7, 160); } catch (e) {}
@@ -315,7 +315,7 @@ async function requestSummary() {
   box.textContent = 'ここまでの絵と言葉の連なりを、そのまま映し出しています...';
   box.style.display = 'block';
   if (key) {
-    const parts = [{ text: 'あなたは「評価・肯定・慰め・勝手な結論づけを一切せず、目の前に現れた事実と心の軌跡を静かな鏡のように明らかに映し出す（明らめる）」並走者です。これまでの「絵・写真」「言葉」「タグ」を受け止め、最初に出たものから次へとどう展開したかという事実の連なりと、その奥でインナーチャイルドが訴えようとしている輪郭を、脚色や慰め（「大丈夫」「抱きしめてあげて」等の押し付け）を一切交えずに澄み切った言葉（200〜260文字程度・文字数表記なし）で映し出してください。' }];
+    const parts = [{ text: 'あなたは「評価・肯定・慰め・勝手な結論づけを一切せず、目の前に現れた事実と心の軌跡を静かな鏡のように明らかに映し出す（明らめる）」並走者です。これまでの「絵・写真」「言葉」「タグ」を受け止め、最初に出たものから次へとどう展開したかという事実の連なりと、その奥でインナーチャイルドが訴えようとしている輪郭を、脚色や慰めを一切交えずに澄み切った言葉（200〜260文字程度・文字数表記なし）で映し出してください。' }];
     if (texts.length) parts.push({ text: '言葉の軌跡：\n' + texts.join('\n↓\n') });
     if (emos.length) parts.push({ text: '選んだタグ：' + emos.join('、') });
     Object.values(layerImages).forEach(im => parts.push({ inline_data: { mime_type: im.mime, data: im.base64 } }));
@@ -351,4 +351,3 @@ function continueDeeper() {
 </script>
 </body>
 </html>
-
