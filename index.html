@@ -110,7 +110,7 @@ function updateQuotaBadge() {
   }
 }
 document.addEventListener('DOMContentLoaded', function() {
-  const savedImg = localStorage.getItem('companionImage');
+ const savedImg = localStorage.getItem('companionImage') || 'https://github.com';
   if (savedImg) {
     applyCompanionImage(savedImg);
     const ii = document.getElementById('introImg');
