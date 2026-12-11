@@ -272,6 +272,12 @@ function setCompanionImage(e) {
   };
   r.readAsDataURL(file);
 }
+  function applyCompanionImage(src) {
+  const img = document.getElementById('companionImg');
+  img.src = src; img.style.display = 'block';
+  document.getElementById('placeholderText').style.display = 'none';
+}
+
 function showTempNotice(el, msg, isHtml = false) {
   if (isHtml) { el.innerHTML = msg.replace(/\n/g, '<br>'); } else { el.textContent = msg; }
   el.style.display = 'block';
