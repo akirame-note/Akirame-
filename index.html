@@ -173,13 +173,28 @@ document.addEventListener('DOMContentLoaded', function() {
     ii.src = savedImg; ii.style.display = 'block';
     document.getElementById('introPlaceholder').style.display = 'none';
   }
-  const savedKey = localStorage.getItem('geminiApiKey');
+   const savedKey = localStorage.getItem('geminiApiKey');
+  const targetEl = savedKey ? document.getElementById('startAppBtn') : document.getElementById('passArea');
   if (savedKey) {
     document.getElementById('keyStatus').textContent = '※鍵は安全に保存されています（表示非公開）';
     document.getElementById('passArea').style.display = 'none';
-    document.getElementById('startAppBtn').style.display = 'inline-block';
+    targetEl.style.display = 'inline-block';
   }
+  const msg = '心の奥で何かを訴えている、インナーチャイルド（小さな自分）。\nユング心理学でも、無意識の声を絵や言葉にして意識化することで心が統合されると考えられています。\n評価せず、ただ明らかに見る（＝明らめる）ための静かな並走ノート。';
+  const box = document.getElementById('introText');
+  let i = 0;
+  const timer = setInterval(() => {
+    if (i < msg.length) {
+      box.innerHTML += msg[i] === '\n' ? '<br>' : msg[i];
+      i++;
+    } else {
+      clearInterval(timer);
+      targetEl.style.opacity = '1';
+      targetEl.style.pointerEvents = 'auto';
+    }
+  }, 55);
   updateQuotaBadge();
+
   document.querySelector('.summary-area').innerHTML =
     '<button class="btn-summary" id="reviewBtn" onclick="requestSummary()">ここまでの並走の総括を受け取る</button>' +
     '<div class="summary-box" id="summaryBox"></div>' +
