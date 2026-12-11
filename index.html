@@ -447,3 +447,19 @@ async function requestSummary() {
     } catch (e) { showTempNotice(box, e.message); act.style.display = 'flex'; }
   }
 }
+function confirmAkirameru() {
+  playChildGaze();
+  const b = document.getElementById('akirameruBtn');
+  b.classList.add('active'); b.textContent = '明らめられた';
+}
+function continueDeeper() {
+  const c = document.getElementById('companion');
+  c.classList.remove('gazing'); c.classList.add('breathing');
+  const b = document.getElementById('akirameruBtn');
+  if (b) { b.classList.remove('active'); b.textContent = '明らめられた'; }
+  document.getElementById('afterSummaryActions').style.display = 'none';
+  addLayer(true);
+}
+</script>
+</body>
+</html>
