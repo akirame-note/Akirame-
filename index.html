@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
 <title>明らかに</title>
-  <meta name="description" content="評価せず、ただ明らかに見る（＝明らめる）ための静かな並走ノート。">
+<meta name="description" content="評価せず、ただ明らかに見る（＝明らめる）ための静かな並走ノート。">
 <meta property="og:title" content="明らかに">
 <meta property="og:description" content="心の奥の声を絵や言葉にして意識化し、静かな鏡のように映し出す並走ノート。">
 <meta property="og:image" content="/Akirame-/child.jpg">
 <meta property="og:type" content="website">
-
 <style>
   body { margin: 0; padding: 16px 16px 64px; background: #fff; color: #444; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; min-height: 100vh; box-sizing: border-box; }
   .top-bar { width: 100%; max-width: 400px; display: flex; justify-content: space-between; align-items: center; }
@@ -47,6 +47,8 @@
   .btn-sub { flex: 1; padding: 10px; background: none; border: 1px solid #e0e0e0; border-radius: 20px; font-size: 12.5px; color: #777; cursor: pointer; }
   .pass-box { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 260px; margin-top: 8px; }
   .pass-input { padding: 11px 14px; border: 1px solid #ccdbe3; border-radius: 20px; font-size: 14px; text-align: center; outline: none; }
+  .line-link-box { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #d0e0e8; text-align: center; }
+  .line-link-btn { display: inline-block; padding: 9px 20px; background: #fff; border: 1px solid #93bbd0; border-radius: 20px; color: #3b6e8c; text-decoration: none; font-size: 13px; margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -86,17 +88,23 @@
   <button class="add-layer-btn" onclick="addLayer(true)">＋ 次のアウトプットを重ねる</button>
   <div class="summary-area"></div>
 <script>
-const K_PART1 = "AQ.Ab8RN6JVT9JlpbIg4";
-const K_PART2 = "28g5P_oBH07vmW6BG_s8UgxuhOVE8jPcA";
-const DAILY_LIMIT = 3;
+const FAM_1 = "AQ.Ab8RN6JVT9JlpbIg4";
+const FAM_2 = "28g5P_oBH07vmW6BG_s8UgxuhOVE8jPcA";
+const VIP_1 = "AQ.Ab8RN6JtjAGLFaCKa";
+const VIP_2 = "FzyljoSZlO840E4wYaI2bmI3W-2TuE2Qg";
+const LINE_URL = ['https:/', 'line.' + 'me', 'R', 'ti', 'p', '@jay7578m'].join('/');
+const FAMILY_DAILY_LIMIT = 3;
+const VIP_TOTAL_LIMIT = 5;
+const VIP_VALID_DAYS = 30;
 const defaultEmotions = ['静かな気配', '胸の奥の願い', '言葉にならない揺れ', '小さな温もり', 'そっと見つめる', 'まだ霧の中'];
 let layerCount = 0;
 const layerImages = {};
+let lastApiCallTime = 0;
 function getTodayStr() {
   const d = new Date();
   return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
 }
-function getDailyCount() {
+function getFamilyDailyCount() {
   const savedDate = localStorage.getItem('akirame_date');
   if (savedDate !== getTodayStr()) {
     localStorage.setItem('akirame_date', getTodayStr());
@@ -105,21 +113,59 @@ function getDailyCount() {
   }
   return Number(localStorage.getItem('akirame_count') || '0');
 }
+function isVipExpired() {
+  const exp = Number(localStorage.getItem('akirame_vip_exp') || '0');
+  return exp > 0 && Date.now() > exp;
+}
+function getVipRemaining() {
+  if (isVipExpired()) return 0;
+  const used = Number(localStorage.getItem('akirame_vip_used') || '0');
+  return Math.max(0, VIP_TOTAL_LIMIT - used);
+}
+function formatExpDate() {
+  const exp = Number(localStorage.getItem('akirame_vip_exp') || '0');
+  if (!exp) return '';
+  const d = new Date(exp);
+  return (d.getMonth() + 1) + '月' + d.getDate() + '日まで';
+}
 function updateQuotaBadge() {
   const badge = document.getElementById('quotaBadge');
   if (!badge) return;
-  if (localStorage.getItem('akirame_mode') === 'family') {
-    const left = Math.max(0, DAILY_LIMIT - getDailyCount());
+  const mode = localStorage.getItem('akirame_mode');
+  if (mode === 'family') {
+    const left = Math.max(0, FAMILY_DAILY_LIMIT - getFamilyDailyCount());
     badge.textContent = '本日の残り並走：' + left + '回';
+  } else if (mode === 'vip') {
+    if (isVipExpired()) {
+      badge.textContent = '特別チケット：有効期限終了';
+    } else {
+      badge.textContent = '特別チケット：残り' + getVipRemaining() + '回（' + formatExpDate() + '）';
+    }
   } else {
     badge.textContent = '';
   }
 }
+function getVipEndingHtml() {
+  return '5回の静かな並走をお疲れさまでした。\nここまでご自身の心と向き合われた時間を、いつも陰ながら応援しています。\nまた星やカードの流れを見たくなったときは、いつでもお声がけくださいね。' +
+    '<div class="line-link-box"><span style="font-size:12px;color:#6c8896;">姫〜占いの部屋 公式LINE</span><br>' +
+    '<a class="line-link-btn" href="' + LINE_URL + '" target="_blank" rel="noopener">公式LINEを開く</a></div>';
+}
+function checkCanUse() {
+  const mode = localStorage.getItem('akirame_mode');
+  if (mode === 'family') {
+    if (getFamilyDailyCount() >= FAMILY_DAILY_LIMIT) {
+      return { ok: false, html: false, msg: '本日の並走回数（1日3回）の上限に達しました。また明日、静かな時間にお会いしましょう。' };
+    }
+  } else if (mode === 'vip') {
+    if (isVipExpired() || getVipRemaining() <= 0) {
+      return { ok: false, html: true, msg: getVipEndingHtml() };
+    }
+  }
+  return { ok: true };
+}
 document.addEventListener('DOMContentLoaded', function() {
- const imgUrl = 'child.jpg';
-
-const savedImg = localStorage.getItem('companionImage') || imgUrl;
-
+  const imgUrl = 'child.jpg';
+  const savedImg = localStorage.getItem('companionImage') || imgUrl;
   if (savedImg) {
     applyCompanionImage(savedImg);
     const ii = document.getElementById('introImg');
@@ -143,14 +189,37 @@ const savedImg = localStorage.getItem('companionImage') || imgUrl;
   addLayer(false);
 });
 function unlockWithPass() {
+  const lockUntil = Number(localStorage.getItem('akirame_pass_lock') || '0');
+  if (lockUntil > Date.now()) {
+    document.getElementById('passMsg').textContent = '入力回数の上限に達しました。しばらく時間を置いてお試しください。';
+    return;
+  }
   const pass = document.getElementById('passInput').value.trim();
   if (pass === 'shimai4') {
-    localStorage.setItem('geminiApiKey', K_PART1 + K_PART2);
+    localStorage.setItem('geminiApiKey', FAM_1 + FAM_2);
     localStorage.setItem('akirame_mode', 'family');
+    localStorage.removeItem('akirame_pass_fail');
+    updateQuotaBadge();
+    closeIntro();
+  } else if (pass === 'hime27') {
+    localStorage.setItem('geminiApiKey', VIP_1 + VIP_2);
+    localStorage.setItem('akirame_mode', 'vip');
+    if (!localStorage.getItem('akirame_vip_exp')) {
+      localStorage.setItem('akirame_vip_exp', String(Date.now() + VIP_VALID_DAYS * 86400000));
+      localStorage.setItem('akirame_vip_used', '0');
+    }
+    localStorage.removeItem('akirame_pass_fail');
     updateQuotaBadge();
     closeIntro();
   } else {
-    document.getElementById('passMsg').textContent = '合言葉が違います';
+    const fails = Number(localStorage.getItem('akirame_pass_fail') || '0') + 1;
+    localStorage.setItem('akirame_pass_fail', String(fails));
+    if (fails >= 3) {
+      localStorage.setItem('akirame_pass_lock', String(Date.now() + 86400000));
+      document.getElementById('passMsg').textContent = '3回間違えたためロックされました。24時間後にお試しください。';
+    } else {
+      document.getElementById('passMsg').textContent = '合言葉が違います（残り' + (3 - fails) + '回）';
+    }
   }
 }
 function closeIntro() {
@@ -193,6 +262,11 @@ function applyCompanionImage(src) {
   document.getElementById('placeholderText').style.display = 'none';
 }
 async function callGemini(apiKey, parts, temp = 0.7, tokens = 400) {
+  const mode = localStorage.getItem('akirame_mode');
+  if (mode !== 'owner' && Date.now() - lastApiCallTime < 8000) {
+    throw new Error('連続操作を防ぐため、少しゆっくり（10秒ほど置いて）お試しください。');
+  }
+  lastApiCallTime = Date.now();
   const host = 'generativelanguage.' + 'googleapis.com';
   const url = 'https://' + host + '/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(apiKey);
   const res = await fetch(url, {
@@ -200,7 +274,13 @@ async function callGemini(apiKey, parts, temp = 0.7, tokens = 400) {
     body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: temp, maxOutputTokens: tokens } })
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error ? data.error.message : 'APIエラー');
+  if (!res.ok) {
+    const rawMsg = data.error ? data.error.message : '';
+    if (res.status === 429 || /quota|rate|limit|exhausted/i.test(rawMsg)) {
+      throw new Error('現在混み合っています。少し時間を置いて（または翌日以降に）お試しください。');
+    }
+    throw new Error(rawMsg || '通信エラーが発生しました。');
+  }
   return data.candidates[0].content.parts[0].text.trim().replace(/[（(]\s*\d+\s*文字\s*[）)]\s*$/g, '').trim();
 }
 function copySummaryText() {
@@ -218,7 +298,7 @@ function addLayer(scroll = false) {
     '<label class="file-btn">📷 写真を撮る<input type="file" accept="image/*" capture="environment" style="display:none" onchange="previewLayerImage(event,' + id + ')"></label>' +
     '<label class="file-btn">🖼️ 画像を選ぶ<input type="file" accept="image/*" style="display:none" onchange="previewLayerImage(event,' + id + ')"></label>' +
     '</div><img class="preview-img" id="img-' + id + '">' +
-    '<textarea class="layer-text" id="text-' + id + '" placeholder="頭の中にあることを、そのまま出して大丈夫…メモを撮っても（なければ書かなくてよい）"></textarea></div>' +
+    '<textarea class="layer-text" id="text-' + id + '" maxlength="500" placeholder="頭の中にあることを、そのまま出して大丈夫…メモを撮っても（なければ書かなくてよい）"></textarea></div>' +
     '<button class="sense-trigger" id="trigger-' + id + '" onclick="processLayer(' + id + ')">・ みたものから気配とタグを思い浮かべる… ・</button>' +
     '<div id="answer-' + id + '" style="font-size:13.5px;color:#3c5c6e;background:#f4f8fb;border:1px solid #dce8f0;border-radius:12px;padding:12px 14px;line-height:1.8;display:none;"></div>' +
     '<div class="emotion-row" id="emotions-' + id + '"></div>' +
@@ -239,23 +319,25 @@ function previewLayerImage(e, id) {
 }
 function getCtx() {
   return {
-    texts: Array.from(document.querySelectorAll('.layer-text')).map(t => t.value.trim()).filter(Boolean),
+    texts: Array.from(document.querySelectorAll('.layer-text')).map(t => t.value.trim().slice(0, 500)).filter(Boolean),
     emos: [...new Set(Array.from(document.querySelectorAll('.chip.selected')).map(c => c.textContent))]
   };
-}
-function checkFamilyQuota() {
-  if (localStorage.getItem('akirame_mode') !== 'family') return true;
-  return getDailyCount() < DAILY_LIMIT;
 }
 async function processLayer(id) {
   const trig = document.getElementById('trigger-' + id);
   const ans = document.getElementById('answer-' + id);
-  if (!checkFamilyQuota()) {
-    ans.textContent = '本日の並走回数（1日3回）の上限に達しました。また明日、静かな時間にお会いしましょう。';
+  const status = checkCanUse();
+  if (!status.ok) {
+    if (status.html) { ans.innerHTML = status.msg.replace(/\n/g, '<br>'); } else { ans.textContent = status.msg; }
     ans.style.display = 'block'; trig.style.display = 'none'; return;
   }
-  const txt = document.getElementById('text-' + id).value.trim();
+  const txt = document.getElementById('text-' + id).value.trim().slice(0, 500);
   const img = layerImages[id];
+  if (!txt && !img) {
+    ans.textContent = '言葉か画像のどちらかを入れてから押してくださいね。';
+    ans.style.display = 'block'; return;
+  }
+  ans.style.display = 'none';
   const key = localStorage.getItem('geminiApiKey');
   const isQ = /[？?]$/.test(txt);
   trig.textContent = isQ ? '・ あなたの言葉の奥に耳を澄ませています... ・' : '・ みたものから気配を拾っています... ・';
@@ -267,7 +349,7 @@ async function processLayer(id) {
     if (emos.length) parts.push({ text: '選んだタグ：' + emos.join('、') });
     parts.push({ text: '今回の問い：' + txt });
     Object.values(layerImages).forEach(im => parts.push({ inline_data: { mime_type: im.mime, data: im.base64 } }));
-    try { ans.textContent = await callGemini(key, parts, 0.7, 350); } catch (e) { ans.textContent = '通信エラー：' + e.message; }
+    try { ans.textContent = await callGemini(key, parts, 0.7, 350); } catch (e) { ans.textContent = e.message; }
     ans.style.display = 'block'; trig.style.display = 'none'; addLayer(true); return;
   }
   const parts = [{ text: 'あなたは静かな鏡のような並走者です。絵・写真の見たままの情景・質感やコメントの事実をそのままくみ取り、ネガティブにもポジティブにも偏らず勝手に結論づけず、見たままの様子や空気感を表す短い言葉（各3〜10文字）を6つ生成してください。前置き文や番号は一切書かず、単語・短いフレーズだけを「、」区切りで6つ出力してください。' }];
@@ -277,7 +359,10 @@ async function processLayer(id) {
     const raw = await callGemini(key, parts, 0.7, 150);
     const list = raw.replace(/^.*[:：]\s*/g, '').replace(/[「」『』・\d\.]/g, '').split(/[、,\n]+/).map(s => s.trim()).filter(s => s && s.length <= 14).slice(0, 6);
     renderChips(id, list.length ? list : defaultEmotions);
-  } catch (e) { renderChips(id, defaultEmotions); }
+  } catch (e) {
+    ans.textContent = e.message; ans.style.display = 'block';
+    renderChips(id, defaultEmotions);
+  }
   trig.style.display = 'none';
 }
 function renderChips(id, list) {
@@ -287,76 +372,40 @@ async function onSelectChip(btn, id) {
   btn.classList.toggle('selected');
   const all = document.querySelectorAll('.layer-block');
   if (Number(all[all.length - 1].dataset.layerId) === id && btn.classList.contains('selected')) addLayer(false);
-  if (btn.classList.contains('selected') && checkFamilyQuota()) {
+  if (btn.classList.contains('selected') && checkCanUse().ok) {
     const hint = document.getElementById('hint-' + id);
-    const txt = document.getElementById('text-' + id).value.trim();
+    const txt = document.getElementById('text-' + id).value.trim().slice(0, 500);
     const img = layerImages[id];
     const key = localStorage.getItem('geminiApiKey');
     if (key) {
-      hint.textContent = '・ その手触りを静かに見つめています... ・';
-      hint.style.display = 'block';
+      hint.textContent = '・ その手触りを静かに見つめています... ・'; hint.style.display = 'block';
       const parts = [{ text: 'あなたは「評価・肯定・慰め・結論づけをせず、事実を静かな鏡のように映し出す（明らめる）」並走者です。ユーザーは「' + btn.textContent + '」を選びました。慰めや勝手な解釈は一切せず、このアウトプットと感覚がただそこに在ることを静かに映し出してください（1〜2文・70文字以内・文字数表記なし）。' }];
       if (txt) parts.push({ text: '元のコメント：' + txt });
       if (img) parts.push({ inline_data: { mime_type: img.mime, data: img.base64 } });
-      try { hint.textContent = await callGemini(key, parts, 0.7, 160); } catch (e) {}
+      try { hint.textContent = await callGemini(key, parts, 0.7, 160); } catch (e) { hint.textContent = e.message; }
     }
   }
 }
 function playChildGaze() {
   const c = document.getElementById('companion');
-  c.classList.remove('breathing', 'gazing');
-  void c.offsetWidth;
-  c.classList.add('gazing');
+  c.classList.remove('breathing', 'gazing'); void c.offsetWidth; c.classList.add('gazing');
   setTimeout(() => { c.classList.remove('gazing'); c.classList.add('breathing'); }, 7600);
 }
 async function requestSummary() {
   const box = document.getElementById('summaryBox');
   const copy = document.getElementById('copySummaryBtn');
   const act = document.getElementById('afterSummaryActions');
-  if (!checkFamilyQuota()) {
-    box.textContent = '本日の並走回数（1日3回）の上限に達しました。また明日、静かな時間にお会いしましょう。';
-    box.style.display = 'block';
-    return;
+  const status = checkCanUse();
+  if (!status.ok) {
+    if (status.html) { box.innerHTML = status.msg.replace(/\n/g, '<br>'); } else { box.textContent = status.msg; }
+    box.style.display = 'block'; return;
   }
-  playChildGaze();
   const { texts, emos } = getCtx();
-  const key = localStorage.getItem('geminiApiKey');
-  box.textContent = 'ここまでの絵と言葉の連なりを、そのまま映し出しています...';
-  box.style.display = 'block';
-  if (key) {
-    const parts = [{ text: 'あなたは「評価・肯定・慰め・勝手な結論づけを一切せず、目の前に現れた事実と心の軌跡を静かな鏡のように明らかに映し出す（明らめる）」並走者です。これまでの「絵・写真」「言葉」「タグ」を受け止め、最初に出たものから次へとどう展開したかという事実の連なりと、その奥でインナーチャイルドが訴えようとしている輪郭を、脚色や慰めを一切交えずに澄み切った言葉（200〜260文字程度・文字数表記なし）で映し出してください。' }];
-    if (texts.length) parts.push({ text: '言葉の軌跡：\n' + texts.join('\n↓\n') });
-    if (emos.length) parts.push({ text: '選んだタグ：' + emos.join('、') });
-    Object.values(layerImages).forEach(im => parts.push({ inline_data: { mime_type: im.mime, data: im.base64 } }));
-    try {
-      box.textContent = await callGemini(key, parts, 0.7, 450);
-      if (localStorage.getItem('akirame_mode') === 'family') {
-        localStorage.setItem('akirame_count', String(getDailyCount() + 1));
-        updateQuotaBadge();
-      }
-      copy.style.display = 'block';
-      act.style.display = 'flex';
-    } catch (e) {
-      box.textContent = '通信エラー：' + e.message;
-      act.style.display = 'flex';
-    }
+  if (!texts.length && !emos.length && !Object.keys(layerImages).length) {
+    box.textContent = 'まずは言葉や絵・タグを少し出してから押してくださいね。';
+    box.style.display = 'block'; return;
   }
-}
-function confirmAkirameru() {
   playChildGaze();
-  const b = document.getElementById('akirameruBtn');
-  b.classList.add('active');
-  b.textContent = '明らめられた';
-}
-function continueDeeper() {
-  const c = document.getElementById('companion');
-  c.classList.remove('gazing');
-  c.classList.add('breathing');
-  const b = document.getElementById('akirameruBtn');
-  if (b) { b.classList.remove('active'); b.textContent = '明らめられた'; }
-  document.getElementById('afterSummaryActions').style.display = 'none';
-  addLayer(true);
-}
-</script>
-</body>
-</html>
+  const key = localStorage.getItem('geminiApiKey');
+  box.textContent = 'ここまでの絵と言葉の連なりを、そのまま映し出しています...'; box.style.display = 'block';
+  if (key) {
