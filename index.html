@@ -341,3 +341,60 @@ function getCtx() {
     emos: [...new Set(Array.from(document.querySelectorAll('.chip.selected')).map(c => c.textContent))]
   };
 }
+async function processLayer(id) {
+  const trig = document.getElementById('trigger-' + id);
+  const ans = document.getElementById('answer-' + id);
+  const status = checkCanUse();
+  if (!status.ok) { showTempNotice(ans, status.msg, status.html); trig.style.display = 'none'; return; }
+  const txt = document.getElementById('text-' + id).value.trim().slice(0, 500);
+  const img = layerImages[id];
+  if (!txt && !img) { showTempNotice(ans, '言葉か画像のどちらかを入れてから押してくださいね。'); return; }
+  ans.style.display = 'none';
+  const key = localStorage.getItem('geminiApiKey');
+  const isQ = /[？?]$/.test(txt);
+  trig.textContent = isQ ? '・ あなたの言葉の奥に耳を澄ませています... ・' : '・ みたものから気配を拾っています... ・';
+  if (!key) { renderChips(id, defaultEmotions); trig.style.display = 'none'; return; }
+  if (isQ) {
+    const { texts, emos } = getCtx();
+    const parts = [{ text: 'あなたは「評価・肯定・慰め・結論づけを一切せず、目の前の事実と心の動きを静かな鏡のように映し出す（明らめる）」並走者です。「大丈夫」「抱きしめて」等の安易な慰めや勝手な結論づけは厳禁です。これまでの絵・言葉・タグの事実だけを繋ぎ、本音を見つめられる静かな視点（3文・130文字以内・文字数表記なし）を返してください。' }];
+    if (texts.length) parts.push({ text: 'これまでの言葉：\n' + texts.join('\n') });
+    if (emos.length) parts.push({ text: '選んだタグ：' + emos.join('、') });
+    parts.push({ text: '今回の問い：' + txt });
+    Object.values(layerImages).forEach(im => parts.push({ inline_data: { mime_type: im.mime, data: im.base64 } }));
+    try { ans.textContent = await callGemini(key, parts, 0.7, 350); ans.style.display = 'block'; } catch (e) { showTempNotice(ans, e.message); }
+    trig.style.display = 'none'; addLayer(true); return;
+  }
+  const parts = [{ text: 'あなたは静かな鏡のような並走者です。絵・写真の見たままの情景・質感やコメントの事実をそのままくみ取り、ネガティブにもポジティブにも偏らず勝手に結論づけず、見たままの様子や空気感を表す短い言葉（各3〜10文字）を6つ生成してください。前置き文や番号は一切書かず、単語・短いフレーズだけを「、」区切りで6つ出力してください。' }];
+  if (txt) parts.push({ text: 'コメント：' + txt });
+  if (img) parts.push({ inline_data: { mime_type: img.mime, data: img.base64 } });
+  try {
+    const raw = await callGemini(key, parts, 0.7, 150);
+    const list = raw.replace(/^.*[:：]\s*/g, '').replace(/[「」『』・\d\.]/g, '').split(/[、,\n]+/).map(s => s.trim()).filter(s => s && s.length <= 14).slice(0, 6);
+    renderChips(id, list.length ? list : defaultEmotions);
+  } catch (e) {
+    showTempNotice(ans, e.message);
+    renderChips(id, defaultEmotions);
+  }
+  trig.style.display = 'none';
+}
+function renderChips(id, list) {
+  document.getElementById('emotions-' + id).innerHTML = list.map(e => '<button class="chip" onclick="onSelectChip(this,' + id + ')">' + e + '</button>').join('');
+}
+async function onSelectChip(btn, id) {
+  btn.classList.toggle('selected');
+  const all = document.querySelectorAll('.layer-block');
+  if (Number(all[all.length - 1].dataset.layerId) === id && btn.classList.contains('selected')) addLayer(false);
+  if (btn.classList.contains('selected') && checkCanUse().ok) {
+    const hint = document.getElementById('hint-' + id);
+    const txt = document.getElementById('text-' + id).value.trim().slice(0, 500);
+    const img = layerImages[id];
+    const key = localStorage.getItem('geminiApiKey');
+    if (key) {
+      hint.textContent = '・ その手触りを静かに見つめています... ・'; hint.style.display = 'block';
+      const parts = [{ text: 'あなたは「評価・肯定・慰め・結論づけをせず、事実を静かな鏡のように映し出す（明らめる）」並走者です。ユーザーは「' + btn.textContent + '」を選びました。慰めや勝手な解釈は一切せず、このアウトプットと感覚がただそこに在ることを静かに映し出してください（1〜2文・70文字以内・文字数表記なし）。' }];
+      if (txt) parts.push({ text: '元のコメント：' + txt });
+      if (img) parts.push({ inline_data: { mime_type: img.mime, data: img.base64 } });
+      try { hint.textContent = await callGemini(key, parts, 0.7, 160); } catch (e) { showTempNotice(hint, e.message); }
+    }
+  }
+}
