@@ -434,7 +434,8 @@ async function requestSummary() {
   const key = localStorage.getItem('geminiApiKey');
   box.textContent = 'ここまでの絵と言葉の連なりを、そのまま映し出しています...'; box.style.display = 'block';
   if (key) {
-    const parts = [{ text: 'あなたは「評価・肯定・慰め・勝手な結論づけを一切せず、目の前に現れた事実と心の軌跡を静かな鏡のように明らかに映し出す（明らめる）」並走者です。これまでの「絵・写真」「言葉」「タグ」を受け止め、最初に出たものから次へとどう展開したかという事実の連なりと、その奥でインナーチャイルドが訴えようとしている輪郭を、脚色や慰めを一切交えずに澄み切った言葉（200〜260文字程度・文字数表記なし）で映し出してください。' }];
+       const parts = [{ text: 'あなたは「評価・肯定・慰め・勝手な結論づけを一切せず、目の前に現れた事実と心の軌跡を静かな鏡のように明らかに映し出す」並走者です。これまでの「絵・写真」「言葉」「タグ」を受け止め、最初に出たものから次へとどう展開したかという事実の連なりと、絡まっていた糸がほぐれて浮かび上がってきた本音の輪郭を、脚色や慰めを一切交えずに澄み切った言葉（200〜260文字程度・文字数表記なし）で映し出してください。' }];
+
     if (texts.length) parts.push({ text: '言葉の軌跡：\n' + texts.join('\n↓\n') });
     if (emos.length) parts.push({ text: '選んだタグ：' + emos.join('、') });
     Object.values(layerImages).forEach(im => parts.push({ inline_data: { mime_type: im.mime, data: im.base64 } }));
