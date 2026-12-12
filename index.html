@@ -485,7 +485,17 @@ function continueDeeper() {
   }
   document.getElementById('afterSummaryActions').style.display = 'none';
   addLayer(true);
+  setTimeout(() => {
+    const blocks = document.querySelectorAll('.layer-block');
+    const last = blocks[blocks.length - 1];
+    if (last) {
+      last.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const ta = last.querySelector('textarea');
+      if (ta) ta.focus();
+    }
+  }, 100);
 }
 </script>
 </body>
 </html>
+
