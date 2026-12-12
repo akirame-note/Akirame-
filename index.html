@@ -248,6 +248,8 @@ function unlockWithPass() {
 function closeIntro() {
   const o = document.getElementById('introOverlay');
   if (o) o.style.display = 'none';
+      const cw = document.querySelector('.companion-wrapper'); if (cw) cw.style.display = 'none';
+
 }
 function toggleKeyPanel() { document.getElementById('keyPanel').classList.toggle('open'); }
 function saveApiKey() {
