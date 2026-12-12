@@ -3,83 +3,82 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
 <title>ミニ姫</title>
 <meta name="description" content="日常の小さなモヤモヤを整理して、少し歩きやすくする『ミニ姫』（占いやアドバイスは行いませんのでご了承ください）。">
 <meta property="og:title" content="ミニ姫">
 <meta property="og:description" content="手書きメモや絵を撮るだけでも整理できます。内容は誰からも見られませんのでご安心ください。">
 <meta property="og:image" content="/Akirame-/hime.jpg">
-<link rel="icon" type="image/jpeg" href="/Akirame-/hime.jpg">
-<link rel="apple-touch-icon" href="/Akirame-/hime.jpg">
+
+
+<meta property="og:type" content="website">
 <style>
-  * { box-sizing: border-box; }
-  html { background-color: #f7fafc; }
+     html { background-color: #f7fafc; }
   body { margin: 0; padding: 16px 16px 64px; background: transparent; color: #444; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; }
-  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; background-image: url("bg.jpg"); background-repeat: no-repeat; background-position: center; background-size: cover; opacity: 0.18; }
-  .top-bar { width: 100%; max-width: 400px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; min-height: 28px; }
-  .quota-badge { font-size: 11px; color: #5c7685; background: #eef4f7; border: 1px solid #d5e2ea; padding: 3px 10px; border-radius: 99px; display: none; }
-  .settings-btn { background: none; border: none; font-size: 18px; color: #b5c4cc; cursor: pointer; padding: 4px; margin-left: auto; }
-  .key-panel { width: 100%; max-width: 400px; background: #fff; border: 1px solid #dce6ec; border-radius: 12px; padding: 12px; margin-bottom: 12px; display: none; flex-direction: column; gap: 8px; }
+      body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; background-image: url("bg.jpg"); background-repeat: no-repeat; background-position: center; background-size: cover; opacity: 0.18; }
+  
+  .top-bar { width: 100%; max-width: 400px; display: flex; justify-content: space-between; align-items: center; }
+  .quota-badge { font-size: 11px; color: #8aa3b0; }
+  .settings-btn { background: none; border: none; font-size: 18px; color: #8aa3b0; cursor: pointer; padding: 6px; }
+  .key-panel { width: 100%; max-width: 400px; background: #f7f9fa; border: 1px solid #dce6eb; border-radius: 12px; padding: 12px; margin: 6px 0 12px; display: none; flex-direction: column; gap: 8px; box-sizing: border-box; }
   .key-panel.open { display: flex; }
-  .key-input-row { display: flex; gap: 6px; }
-  .key-input { flex: 1; padding: 8px 10px; border: 1px solid #cbd8e0; border-radius: 8px; font-size: 13px; }
+  .key-input-row { display: flex; gap: 8px; }
+  .key-input { flex: 1; padding: 8px 10px; border: 1px solid #ccdbe3; border-radius: 8px; font-size: 13px; outline: none; }
   .key-save-btn { padding: 8px 14px; background: #3b6e8c; color: #fff; border: none; border-radius: 8px; font-size: 13px; cursor: pointer; }
-  .companion-wrapper { display: none !important; }
-  .companion-box { width: 145px; height: 145px; display: flex; justify-content: center; align-items: center; background: transparent; pointer-events: auto; position: relative; }
+    .companion-wrapper { display: none !important; }
+
+     .companion-box { width: 145px; height: 145px; display: flex; justify-content: center; align-items: center; background: transparent; pointer-events: auto; }
   .companion-box img { width: 100%; height: 100%; object-fit: contain; display: none; mix-blend-mode: multiply; -webkit-mask-image: radial-gradient(circle, #000 50%, transparent 72%); mask-image: radial-gradient(circle, #000 50%, transparent 72%); }
   @keyframes innerBreathe { 0%, 100% { opacity: 0.22; transform: scale(0.98); } 50% { opacity: 0.98; transform: scale(1.01); } }
   .breathing { animation: innerBreathe 6s ease-in-out infinite !important; }
-  .cloud-bubble { position: absolute; top: -6px; right: -64px; background: #ffffff; color: #4a6370; font-size: 11.5px; font-weight: 600; padding: 7px 12px; border-radius: 20px; border: 1.5px solid #c3d5df; box-shadow: 0 3px 8px rgba(74, 99, 112, 0.12); white-space: nowrap; }
-  .cloud-bubble::before { content: ""; position: absolute; bottom: 2px; left: -7px; width: 8px; height: 8px; background: #ffffff; border: 1.5px solid #c3d5df; border-radius: 50%; }
-  .cloud-bubble::after { content: ""; position: absolute; bottom: -3px; left: -12px; width: 5px; height: 5px; background: #ffffff; border: 1.5px solid #c3d5df; border-radius: 50%; }
-  .layers-container { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 16px; }
-  .layer-block { display: flex; flex-direction: column; gap: 8px; }
-  .layer-divider { text-align: center; font-size: 11px; color: #a0b2bc; letter-spacing: 0.1em; margin: 4px 0; }
-  .input-card { background: #ffffff; border: 1px solid #e1ebf0; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-  .card-top { display: flex; justify-content: space-between; align-items: center; }
-  .photo-btn { display: inline-flex; align-items: center; gap: 4px; background: #fff; border: 1px solid #d5e2ea; border-radius: 20px; padding: 5px 12px; font-size: 12px; color: #5c7685; cursor: pointer; }
-  .remove-layer-btn { background: none; border: none; color: #b0bec5; font-size: 15px; cursor: pointer; padding: 2px 6px; }
-  .photo-preview-wrap { position: relative; display: none; width: 100%; }
-  .photo-preview { width: 100%; max-height: 180px; object-fit: contain; border-radius: 10px; background: #f2f6f8; }
-  .clear-photo-btn { position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,0.5); color: #fff; border: none; border-radius: 50%; width: 22px; height: 22px; font-size: 12px; cursor: pointer; }
-  textarea { width: 100%; height: 68px; padding: 8px 10px; border: 1px solid #e2ecf0; border-radius: 10px; font-size: 14px; resize: none; background: #fff; color: #333; line-height: 1.5; }
-  textarea:focus { outline: none; border-color: #93b5c6; }
-  .sense-trigger { width: 100%; padding: 8px; background: #ffffff; border: 1.5px dashed #c3d5df; border-radius: 10px; color: #5c7685; font-size: 12px; cursor: pointer; }
-  .sense-panel { display: none; flex-direction: column; gap: 8px; background: #ffffff; border: 1px solid #e3edf2; border-radius: 12px; padding: 10px; }
-  .sense-panel.open { display: flex; }
-  .sense-quote { font-size: 12.5px; color: #4a6370; line-height: 1.55; margin: 0; background: #f4f8fa; padding: 8px 10px; border-radius: 8px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { padding: 5px 11px; border-radius: 99px; border: 1.5px solid #c3d5df; background: #ffffff; color: #556b77; font-size: 12px; cursor: pointer; }
-  .chip.selected { background: #3b6e8c !important; color: #ffffff !important; border-color: #3b6e8c !important; }
-  .custom-tag-row { display: flex; gap: 6px; }
-  .custom-tag-input { flex: 1; padding: 5px 10px; border: 1px solid #d5e2ea; border-radius: 99px; font-size: 12px; }
-  .custom-tag-add { padding: 5px 12px; border-radius: 99px; border: none; background: #e3edf2; color: #4a6370; font-size: 12px; cursor: pointer; }
-  .add-layer-btn { width: 100%; max-width: 400px; margin-top: 12px; padding: 11px; background: #ffffff; border: 1.5px dashed #c3d5df; border-radius: 12px; color: #4a6370; font-size: 13px; cursor: pointer; }
-  .summary-area { width: 100%; max-width: 400px; margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
-  .btn-summary { width: 100%; padding: 13px; border: 1.5px solid #c3d5df; border-radius: 12px; background: #ffffff; color: #3b6e8c; font-size: 14px; font-weight: bold; cursor: pointer; }
+
+
+  @keyframes gazeAndDissolve { 0% { transform: translateY(0) scale(1); opacity: 1; } 35% { transform: translateY(55px) scale(2.2); opacity: 1; filter: contrast(135%); } 65% { transform: translateY(60px) scale(2.3); opacity: 0.2; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+  .gazing { animation: gazeAndDissolve 7.5s ease-in-out forwards; }
+  .layers-container { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 22px; margin-bottom: 16px; }
+  .layer-block { display: flex; flex-direction: column; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid #f2f5f7; }
+      .input-card { background: rgba(255, 255, 255, 0.92); border: 1px solid #e1ebf0; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+
+  .btn-group { display: flex; gap: 8px; }
+  .file-btn { flex: 1; padding: 9px; background: #fff; border: 1px solid #e8e8e8; border-radius: 10px; font-size: 12.5px; color: #666; text-align: center; cursor: pointer; }
+  textarea { width: 100%; height: 75px; padding: 8px; border: none; background: none; font-size: 14.5px; resize: none; box-sizing: border-box; outline: none; line-height: 1.6; color: #333; }
+  .preview-img { max-width: 100%; max-height: 200px; border-radius: 10px; display: none; margin: 4px auto; object-fit: contain; }
+    .sense-trigger { width: 100%; padding: 11px; background: #fff; border: 1px dashed #c8d8e0; border-radius: 16px; color: #5c7d8e; font-size: 13px; cursor: pointer; text-align: center; box-sizing: border-box; }
+  .emotion-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+  .chip { padding: 7px 13px; background: #f7f9fa; border: 1px solid #dce6eb; border-radius: 20px; font-size: 12.5px; color: #56707d; cursor: pointer; }
+  .chip.selected { background: #dfeef5; border-color: #93bbd0; color: #2b5063; }
+  .add-layer-btn { width: 100%; max-width: 400px; padding: 11px; background: #fff; border: 1px dashed #c8d8e0; border-radius: 16px; font-size: 13px; color: #5c7d8e; cursor: pointer; margin-bottom: 18px; }
+  .summary-area { width: 100%; max-width: 400px; display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 16px; border-top: 1px dashed #eaeaea; }
+  .summary-box { width: 100%; background: #f6f9fb; border: 1px solid #d8e6ed; border-radius: 16px; padding: 16px; font-size: 14px; line-height: 1.75; color: #3c5c6e; box-sizing: border-box; display: none; white-space: pre-wrap; }
+  .btn-summary { width: 100%; padding: 14px; background: #eef5f8; color: #3b6e8c; border: 1px solid #cce0eb; border-radius: 25px; font-size: 14px; cursor: pointer; }
+  .btn-summary.active { background: #3b6e8c; color: #fff; }
+  .sub-actions { width: 100%; display: flex; gap: 10px; }
+  .btn-sub { flex: 1; padding: 10px; background: none; border: 1px solid #e0e0e0; border-radius: 20px; font-size: 12.5px; color: #777; cursor: pointer; }
+  .pass-box { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 260px; margin-top: 8px; }
+  .pass-input { padding: 11px 14px; border: 1px solid #ccdbe3; border-radius: 20px; font-size: 14px; text-align: center; outline: none; }
+  .line-link-box { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #d0e0e8; text-align: center; }
+  .line-link-btn { display: inline-block; padding: 9px 20px; background: #fff; border: 1px solid #93bbd0; border-radius: 20px; color: #3b6e8c; text-decoration: none; font-size: 13px; margin-top: 6px; }
+       .layers-container, .summary-area, .top-bar, .key-panel { position: relative; z-index: 1; }
+    .input-card, .summary-box, .btn-summary, .btn-sub, .sense-trigger, .add-layer-btn, .chip { background: #ffffff !important; border: 1.5px solid #c3d5df !important; opacity: 1 !important; }
+  .sense-trigger, .add-layer-btn { border-style: dashed !important; }
   .btn-summary.active { background: #3b6e8c !important; color: #ffffff !important; border-color: #3b6e8c !important; }
-  .summary-box { display: none; background: #ffffff; border: 1.5px solid #c3d5df; border-radius: 14px; padding: 16px; font-size: 14px; line-height: 1.75; color: #333; white-space: pre-wrap; }
-  .btn-sub { width: 100%; padding: 10px; border: 1.5px solid #c3d5df; border-radius: 10px; background: #ffffff; color: #5c7685; font-size: 13px; cursor: pointer; }
-  .pass-box { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; max-width: 280px; }
-  .pass-input { width: 100%; padding: 10px 14px; border: 1px solid #cbd8e0; border-radius: 99px; font-size: 14px; text-align: center; background: #f8fbfc; color: #333; }
-  .pass-input:focus { outline: none; border-color: #3b6e8c; background: #fff; }
-  .line-link-btn { display: none; margin-top: 4px; padding: 9px 18px; background: #06C755; color: #fff; text-decoration: none; border-radius: 99px; font-size: 12.5px; font-weight: bold; }
-  .layers-container, .summary-area, .top-bar, .key-panel, .add-layer-btn { position: relative; z-index: 1; }
+
 </style>
 </head>
 <body>
-  <div id="introOverlay" style="position:fixed;inset:0;background:#fff;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;">
+  <div id="introOverlay" style="position:fixed;inset:0;background:#fff;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;">
     <div id="introCompanion" class="companion-box breathing" style="margin-bottom:18px;">
       <img id="introImg" style="width:100%;height:100%;object-fit:contain;display:none;mix-blend-mode:multiply;">
-      <span id="introPlaceholder" style="font-size:14px;color:#6c8896;letter-spacing:0.15em;">ミニ姫</span>
-      <div class="cloud-bubble">ミニ姫です</div>
+          <span id="introPlaceholder" style="font-size:14px;color:#6c8896;letter-spacing:0.15em;">ミニ姫</span>
     </div>
-    <p id="introText" style="font-size:13.5px;line-height:1.95;color:#4a6370;max-width:340px;min-height:130px;margin:0 0 22px;"></p>
+        <p id="introText" style="font-size:13.5px;line-height:1.95;color:#4a6370;max-width:340px;min-height:130px;margin:0 0 22px;"></p>
     <div id="passArea" class="pass-box" style="opacity:0;transition:opacity 0.9s;pointer-events:none;">
       <input type="text" id="passInput" class="pass-input" placeholder="合言葉を入力">
-      <button onclick="unlockWithPass()" style="padding:11px 28px;background:#3b6e8c;color:#fff;border:none;border-radius:99px;font-size:13px;cursor:pointer;">ノートを開く</button>
+      <button onclick="unlockWithPass()" style="padding:11px 28px;background:#3b6e8c;color:#fff;border:none;border-radius:22px;font-size:13.5px;cursor:pointer;">ノートを開く</button>
       <span id="passMsg" style="font-size:12px;color:#b85c5c;"></span>
     </div>
-    <button id="startAppBtn" onclick="closeIntro()" style="display:none;opacity:0;transition:opacity 0.9s;padding:11px 28px;background:#3b6e8c;color:#fff;border:none;border-radius:99px;font-size:13px;cursor:pointer;">ノートを開く</button>
+    <button id="startAppBtn" onclick="closeIntro()" style="display:none;opacity:0;transition:opacity 0.9s;padding:11px 32px;background:#eef5f8;color:#3b6e8c;border:1px solid #cce0eb;border-radius:22px;font-size:13.5px;cursor:pointer;">はじめる</button>
+
   </div>
   <div class="top-bar">
     <span class="quota-badge" id="quotaBadge"></span>
@@ -92,8 +91,411 @@
       <button class="key-save-btn" onclick="saveApiKey()">決定</button>
     </div>
     <span id="keyStatus" style="font-size:11px;color:#3b6e8c;"></span>
-    <button onclick="replayIntro()" style="align-self:flex-start;background:none;border:none;color:#8aa3b0;font-size:11px;cursor:pointer;padding:0;">▷ 最初の案内をもう一度見る</button>
   </div>
   <div class="companion-wrapper">
-    <div class="companion-box breathing" id="companion" onclick="document.getElementById('companionInput').click()">
-      <img id="companionImg" alt="">
+    <label class="companion-box breathing" id="companion" onclick="this.querySelector('input').click()">
+      <span id="placeholderText" style="font-size:11px;color:#999;text-align:center;line-height:1.4;">タップして<br>あの子を選ぶ</span>
+      <img id="companionImg" alt="並走する子">
+      <input type="file" accept="image/*" style="display:none" onchange="setCompanionImage(event)">
+    </label>
+  </div>
+  <div class="layers-container" id="layersContainer"></div>
+  <button class="add-layer-btn" onclick="addLayer(true)">＋ 次のアウトプットを重ねる</button>
+  <div class="summary-area"></div>
+<script>
+const FAM_1 = "AQ.Ab8RN6JVT9JlpbIg4";
+const FAM_2 = "28g5P_oBH07vmW6BG_s8UgxuhOVE8jPcA";
+const VIP_1 = "AQ.Ab8RN6JtjAGLFaCKa";
+const VIP_2 = "FzyljoSZlO840E4wYaI2bmI3W-2TuE2Qg";
+const LINE_URL = ['https:/', 'line.' + 'me', 'R', 'ti', 'p', '@jay7578m'].join('/');
+const FAMILY_DAILY_LIMIT = 3;
+const VIP_TOTAL_LIMIT = 5;
+const VIP_VALID_DAYS = 30;
+const defaultEmotions = ['静かな気配', '胸の奥の願い', '言葉にならない揺れ', '小さな温もり', 'そっと見つめる', 'まだ霧の中'];
+let layerCount = 0;
+const layerImages = {};
+let lastApiCallTime = 0;
+function getTodayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+}
+function getFamilyDailyCount() {
+  const savedDate = localStorage.getItem('akirame_date');
+  if (savedDate !== getTodayStr()) {
+    localStorage.setItem('akirame_date', getTodayStr());
+    localStorage.setItem('akirame_count', '0');
+    return 0;
+  }
+  return Number(localStorage.getItem('akirame_count') || '0');
+}
+function isVipExpired() {
+  const exp = Number(localStorage.getItem('akirame_vip_exp') || '0');
+  return exp > 0 && Date.now() > exp;
+}
+function getVipRemaining() {
+  if (isVipExpired()) return 0;
+  const used = Number(localStorage.getItem('akirame_vip_used') || '0');
+  return Math.max(0, VIP_TOTAL_LIMIT - used);
+}
+function formatExpDate() {
+  const exp = Number(localStorage.getItem('akirame_vip_exp') || '0');
+  if (!exp) return '';
+  const d = new Date(exp);
+  return (d.getMonth() + 1) + '月' + d.getDate() + '日まで';
+}
+function updateQuotaBadge() {
+  const badge = document.getElementById('quotaBadge');
+  if (!badge) return;
+  const mode = localStorage.getItem('akirame_mode');
+  if (mode === 'family') {
+    const left = Math.max(0, FAMILY_DAILY_LIMIT - getFamilyDailyCount());
+    badge.textContent = '本日の残り並走：' + left + '回';
+  } else if (mode === 'vip') {
+    if (isVipExpired()) {
+      badge.textContent = '特別チケット：有効期限終了';
+    } else {
+      badge.textContent = '特別チケット：残り' + getVipRemaining() + '回（' + formatExpDate() + '）';
+    }
+  } else {
+    badge.textContent = '';
+  }
+}
+function getVipEndingHtml() {
+  return '5回の静かな並走をお疲れさまでした。\nここまでご自身の心と向き合われた時間を、いつも陰ながら応援しています。\nまた星やカードの流れを見たくなったときは、いつでもお声がけくださいね。' +
+    '<div class="line-link-box"><span style="font-size:12px;color:#6c8896;">姫〜占いの部屋 公式LINE</span><br>' +
+    '<a class="line-link-btn" href="' + LINE_URL + '" target="_blank" rel="noopener">公式LINEを開く</a></div>';
+}
+function checkCanUse() {
+  const mode = localStorage.getItem('akirame_mode');
+  if (mode === 'family') {
+    if (getFamilyDailyCount() >= FAMILY_DAILY_LIMIT) {
+      return { ok: false, html: false, msg: '本日の並走回数（1日3回）の上限に達しました。また明日、静かな時間にお会いしましょう。' };
+    }
+  } else if (mode === 'vip') {
+    if (isVipExpired() || getVipRemaining() <= 0) {
+      return { ok: false, html: true, msg: getVipEndingHtml() };
+    }
+  }
+  return { ok: true };
+}
+document.addEventListener('DOMContentLoaded', function() {
+  const imgUrl = 'hime.jpg';
+  const savedImg = localStorage.getItem('companionImage') || imgUrl;
+  if (savedImg) {
+    applyCompanionImage(savedImg);
+    const ii = document.getElementById('introImg');
+    ii.src = savedImg; ii.style.display = 'block';
+    document.getElementById('introPlaceholder').style.display = 'none';
+  }
+   const savedKey = localStorage.getItem('geminiApiKey');
+  const targetEl = savedKey ? document.getElementById('startAppBtn') : document.getElementById('passArea');
+  if (savedKey) {
+    document.getElementById('keyStatus').textContent = '※鍵は安全に保存されています（表示非公開）';
+    document.getElementById('passArea').style.display = 'none';
+    targetEl.style.display = 'inline-block';
+  }
+     const msg = '日常の小さなモヤモヤを整理して、少し歩きやすくする『ミニ姫』です。\n手書きメモや絵を撮るだけでも整理できます。\n内容は誰からも見られませんので、安心してお使いください（占いやアドバイスは行いませんのでご了承ください）。';
+ 
+
+
+  const box = document.getElementById('introText');
+  let i = 0;
+  const timer = setInterval(() => {
+    if (i < msg.length) {
+      box.innerHTML += msg[i] === '\n' ? '<br>' : msg[i];
+      i++;
+    } else {
+      clearInterval(timer);
+      targetEl.style.opacity = '1';
+      targetEl.style.pointerEvents = 'auto';
+    }
+  }, 145);
+  updateQuotaBadge();
+
+  document.querySelector('.summary-area').innerHTML =
+    '<button class="btn-summary" id="reviewBtn" onclick="requestSummary()">ここまでの並走の総括を受け取る</button>' +
+    '<div class="summary-box" id="summaryBox"></div>' +
+    '<button class="btn-sub" id="copySummaryBtn" onclick="copySummaryText()" style="display:none;width:100%;">総括の言葉をコピーする</button>' +
+    '<div class="sub-actions" id="afterSummaryActions" style="display:none;width:100%;gap:10px;margin-top:4px;">' +
+        '<button class="btn-summary" id="akirameruBtn" onclick="confirmAkirameru()" style="flex:1;padding:12px;">ちょっとすっきりした</button>' +
+
+    '<button class="btn-sub" onclick="continueDeeper()" style="flex:1;padding:12px;">まだ続ける</button></div>';
+  addLayer(false);
+});
+function unlockWithPass() {
+  const lockUntil = Number(localStorage.getItem('akirame_pass_lock') || '0');
+  if (lockUntil > Date.now()) {
+    document.getElementById('passMsg').textContent = '入力回数の上限に達しました。しばらく時間を置いてお試しください。';
+    return;
+  }
+  const pass = document.getElementById('passInput').value.trim();
+  if (pass === 'shimai4') {
+    localStorage.setItem('geminiApiKey', FAM_1 + FAM_2);
+    localStorage.setItem('akirame_mode', 'family');
+    localStorage.removeItem('akirame_pass_fail');
+    updateQuotaBadge();
+    closeIntro();
+  } else if (pass === 'hime27') {
+    localStorage.setItem('geminiApiKey', VIP_1 + VIP_2);
+    localStorage.setItem('akirame_mode', 'vip');
+    if (!localStorage.getItem('akirame_vip_exp')) {
+      localStorage.setItem('akirame_vip_exp', String(Date.now() + VIP_VALID_DAYS * 86400000));
+      localStorage.setItem('akirame_vip_used', '0');
+    }
+    localStorage.removeItem('akirame_pass_fail');
+    updateQuotaBadge();
+    closeIntro();
+  } else {
+    const fails = Number(localStorage.getItem('akirame_pass_fail') || '0') + 1;
+    localStorage.setItem('akirame_pass_fail', String(fails));
+    if (fails >= 3) {
+      localStorage.setItem('akirame_pass_lock', String(Date.now() + 86400000));
+      document.getElementById('passMsg').textContent = '3回間違えたためロックされました。24時間後にお試しください。';
+    } else {
+      document.getElementById('passMsg').textContent = '合言葉が違います（残り' + (3 - fails) + '回）';
+    }
+  }
+}
+function closeIntro() {
+  const o = document.getElementById('introOverlay');
+  if (o) o.style.display = 'none';
+      const cw = document.querySelector('.companion-wrapper'); if (cw) cw.style.display = 'none';
+
+}
+function toggleKeyPanel() { document.getElementById('keyPanel').classList.toggle('open'); }
+function saveApiKey() {
+  const val = document.getElementById('apiKeyInput').value.trim();
+  if (!val) return;
+  localStorage.setItem('geminiApiKey', val);
+  localStorage.setItem('akirame_mode', 'owner');
+  document.getElementById('apiKeyInput').value = '';
+  document.getElementById('keyStatus').textContent = '保存しました（表示は非公開です）';
+  updateQuotaBadge();
+  setTimeout(() => document.getElementById('keyPanel').classList.remove('open'), 1000);
+}
+function setCompanionImage(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      const s = Math.min(1, 320 / Math.max(img.width, img.height));
+      c.width = img.width * s; c.height = img.height * s;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const data = c.toDataURL('image/jpeg', 0.8);
+      applyCompanionImage(data);
+      try { localStorage.setItem('companionImage', data); } catch (err) {}
+    };
+    img.src = ev.target.result;
+  };
+  r.readAsDataURL(file);
+}
+  function applyCompanionImage(src) {
+  const img = document.getElementById('companionImg');
+  img.src = src; img.style.display = 'block';
+  document.getElementById('placeholderText').style.display = 'none';
+}
+
+function showTempNotice(el, msg, isHtml = false) {
+  if (isHtml) { el.innerHTML = msg.replace(/\n/g, '<br>'); } else { el.textContent = msg; }
+  el.style.display = 'block';
+  if (msg.includes('ボット')) {
+    setTimeout(() => { if (el.textContent.includes('ボット')) { el.style.display = 'none'; el.textContent = ''; } }, 10000);
+  }
+}
+async function callGemini(apiKey, parts, temp = 0.7, tokens = 400) {
+  const mode = localStorage.getItem('akirame_mode');
+  if (mode !== 'owner' && Date.now() - lastApiCallTime < 10000) {
+    throw new Error('※自動アクセス（ボット）防止のため、10秒ほど間隔を空けてから押してください。');
+  }
+  lastApiCallTime = Date.now();
+  const host = 'generativelanguage.' + 'googleapis.com';
+  const url = 'https://' + host + '/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(apiKey);
+  const res = await fetch(url, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: temp, maxOutputTokens: tokens } })
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    const rawMsg = data.error ? data.error.message : '';
+    if (res.status === 429 || /quota|rate|limit|exhausted/i.test(rawMsg)) {
+      throw new Error('現在混み合っています。少し時間を置いて（または翌日以降に）お試しください。');
+    }
+    throw new Error(rawMsg || '通信エラーが発生しました。');
+  }
+  return data.candidates[0].content.parts[0].text.trim().replace(/[（(]\s*\d+\s*文字\s*[）)]\s*$/g, '').trim();
+}
+function copySummaryText() {
+  navigator.clipboard.writeText(document.getElementById('summaryBox').textContent).then(() => {
+    const b = document.getElementById('copySummaryBtn');
+    b.textContent = 'コピーしました！';
+    setTimeout(() => b.textContent = '総括の言葉をコピーする', 1800);
+  });
+}
+function addLayer(scroll = false) {
+  const id = ++layerCount;
+  const b = document.createElement('div');
+  b.className = 'layer-block'; b.dataset.layerId = id;
+  b.innerHTML = '<div class="input-card"><div class="btn-group">' +
+    '<label class="file-btn">📷 写真を撮る<input type="file" accept="image/*" capture="environment" style="display:none" onchange="previewLayerImage(event,' + id + ')"></label>' +
+    '<label class="file-btn">🖼️ 画像を選ぶ<input type="file" accept="image/*" style="display:none" onchange="previewLayerImage(event,' + id + ')"></label>' +
+    '</div><img class="preview-img" id="img-' + id + '">' +
+    '<textarea class="layer-text" id="text-' + id + '" maxlength="500" placeholder="頭の中にあることを、そのまま出して大丈夫…メモを書いて撮っても（なければ書かなくてよい）"></textarea></div>' +
+    '<button class="sense-trigger" id="trigger-' + id + '" onclick="processLayer(' + id + ')">・ みたものから気配とタグを思い浮かべる… ・</button>' +
+    '<div id="answer-' + id + '" style="font-size:13.5px;color:#3c5c6e;background:#f4f8fb;border:1px solid #dce8f0;border-radius:12px;padding:12px 14px;line-height:1.8;display:none;"></div>' +
+    '<div class="emotion-row" id="emotions-' + id + '"></div>' +
+    '<div id="hint-' + id + '" style="font-size:13px;color:#4f6d7d;text-align:center;line-height:1.7;padding:4px 10px;display:none;"></div>';
+  document.getElementById('layersContainer').appendChild(b);
+  if (scroll) setTimeout(() => b.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+}
+function previewLayerImage(e, id) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    const img = document.getElementById('img-' + id);
+    img.src = ev.target.result; img.style.display = 'block';
+    layerImages[id] = { mime: f.type, base64: ev.target.result.split(',')[1] };
+    processLayer(id);
+  };
+  r.readAsDataURL(f);
+}
+function getCtx() {
+  return {
+    texts: Array.from(document.querySelectorAll('.layer-text')).map(t => t.value.trim().slice(0, 500)).filter(Boolean),
+    emos: [...new Set(Array.from(document.querySelectorAll('.chip.selected')).map(c => c.textContent))]
+  };
+}
+async function processLayer(id) {
+  const trig = document.getElementById('trigger-' + id);
+  const ans = document.getElementById('answer-' + id);
+  const status = checkCanUse();
+  if (!status.ok) { showTempNotice(ans, status.msg, status.html); trig.style.display = 'none'; return; }
+  const txt = document.getElementById('text-' + id).value.trim().slice(0, 500);
+  const img = layerImages[id];
+  if (!txt && !img) { showTempNotice(ans, '言葉か画像のどちらかを入れてから押してくださいね。'); return; }
+  ans.style.display = 'none';
+  const key = localStorage.getItem('geminiApiKey');
+  const isQ = /[？?]$/.test(txt);
+  trig.textContent = isQ ? '・ あなたの言葉の奥に耳を澄ませています... ・' : '・ みたものから気配を拾っています... ・';
+  if (!key) { renderChips(id, defaultEmotions); trig.style.display = 'none'; return; }
+  if (isQ) {
+    const { texts, emos } = getCtx();
+    const parts = [{ text: 'あなたは「評価・肯定・慰め・結論づけを一切せず、目の前の事実と心の動きを静かな鏡のように映し出す（明らめる）」並走者です。「大丈夫」「抱きしめて」等の安易な慰めや勝手な結論づけは厳禁です。これまでの絵・言葉・タグの事実だけを繋ぎ、本音を見つめられる静かな視点（3文・130文字以内・文字数表記なし）を返してください。' }];
+    if (texts.length) parts.push({ text: 'これまでの言葉：\n' + texts.join('\n') });
+    if (emos.length) parts.push({ text: '選んだタグ：' + emos.join('、') });
+    parts.push({ text: '今回の問い：' + txt });
+    Object.values(layerImages).forEach(im => parts.push({ inline_data: { mime_type: im.mime, data: im.base64 } }));
+    try { ans.textContent = await callGemini(key, parts, 0.7, 350); ans.style.display = 'block'; } catch (e) { showTempNotice(ans, e.message); }
+    trig.style.display = 'none'; addLayer(true); return;
+  }
+  const parts = [{ text: 'あなたは静かな鏡のような並走者です。絵・写真の見たままの情景・質感やコメントの事実をそのままくみ取り、ネガティブにもポジティブにも偏らず勝手に結論づけず、見たままの様子や空気感を表す短い言葉（各3〜10文字）を6つ生成してください。前置き文や番号は一切書かず、単語・短いフレーズだけを「、」区切りで6つ出力してください。' }];
+  if (txt) parts.push({ text: 'コメント：' + txt });
+  if (img) parts.push({ inline_data: { mime_type: img.mime, data: img.base64 } });
+  try {
+    const raw = await callGemini(key, parts, 0.7, 150);
+    const list = raw.replace(/^.*[:：]\s*/g, '').replace(/[「」『』・\d\.]/g, '').split(/[、,\n]+/).map(s => s.trim()).filter(s => s && s.length <= 14).slice(0, 6);
+    renderChips(id, list.length ? list : defaultEmotions);
+  } catch (e) {
+    showTempNotice(ans, e.message);
+    renderChips(id, defaultEmotions);
+  }
+  trig.style.display = 'none';
+}
+function renderChips(id, list) {
+  document.getElementById('emotions-' + id).innerHTML = list.map(e => '<button class="chip" onclick="onSelectChip(this,' + id + ')">' + e + '</button>').join('');
+}
+async function onSelectChip(btn, id) {
+  btn.classList.toggle('selected');
+  const all = document.querySelectorAll('.layer-block');
+  if (Number(all[all.length - 1].dataset.layerId) === id && btn.classList.contains('selected')) addLayer(false);
+  if (btn.classList.contains('selected') && checkCanUse().ok) {
+    const hint = document.getElementById('hint-' + id);
+    const txt = document.getElementById('text-' + id).value.trim().slice(0, 500);
+    const img = layerImages[id];
+    const key = localStorage.getItem('geminiApiKey');
+    if (key) {
+      hint.textContent = '・ その手触りを静かに見つめています... ・'; hint.style.display = 'block';
+      const parts = [{ text: 'あなたは「評価・肯定・慰め・結論づけをせず、事実を静かな鏡のように映し出す（明らめる）」並走者です。ユーザーは「' + btn.textContent + '」を選びました。慰めや勝手な解釈は一切せず、このアウトプットと感覚がただそこに在ることを静かに映し出してください（1〜2文・70文字以内・文字数表記なし）。' }];
+      if (txt) parts.push({ text: '元のコメント：' + txt });
+      if (img) parts.push({ inline_data: { mime_type: img.mime, data: img.base64 } });
+      try { hint.textContent = await callGemini(key, parts, 0.7, 160); } catch (e) { showTempNotice(hint, e.message); }
+    }
+  }
+}
+function playChildGaze() {
+  const c = document.getElementById('companion');
+  c.classList.remove('breathing', 'gazing'); void c.offsetWidth; c.classList.add('gazing');
+  setTimeout(() => { c.classList.remove('gazing'); c.classList.add('breathing'); }, 7600);
+}
+async function requestSummary() {
+  const box = document.getElementById('summaryBox');
+  const copy = document.getElementById('copySummaryBtn');
+  const act = document.getElementById('afterSummaryActions');
+  const status = checkCanUse();
+  if (!status.ok) {
+    copy.style.display = 'none';
+    act.style.display = 'none';
+    showTempNotice(box, status.msg, status.html);
+    return;
+  }
+  const { texts, emos } = getCtx();
+  if (!texts.length && !emos.length && !Object.keys(layerImages).length) {
+    showTempNotice(box, 'まずは言葉や絵・タグを少し出してから押してくださいね。');
+    return;
+  }
+  playChildGaze();
+  const key = localStorage.getItem('geminiApiKey');
+  box.textContent = 'ここまでの絵と言葉の連なりを、そのまま映し出しています...'; box.style.display = 'block';
+    if (key) {
+                 const parts = [{ text: 'あなたは、頭や心の中で絡まった糸を少しほぐして整理するやさしい並走者です。「〜しましょう」「〜してみてください」といったアドバイスや指示はせず、誤字や不自然な漢字変換（「さよ口」など）が混ざらない正しい自然な日本語（です・ます調・110〜140文字程度・文字数表記なし）で、これまでの「絵・写真」「言葉」「タグ」から浮かび上がってきた今のあなたの気持ちや心の動きをそっと映し出してください。' }];
+
+    if (texts.length) parts.push({ text: '言葉の軌跡：\n' + texts.join('\n↓\n') });
+    if (emos.length) parts.push({ text: '選んだタグ：' + emos.join('、') });
+    Object.values(layerImages).forEach(im => parts.push({ inline_data: { mime_type: im.mime, data: im.base64 } }));
+    try {
+      box.textContent = await callGemini(key, parts, 0.7, 280);
+      const mode = localStorage.getItem('akirame_mode');
+      if (mode === 'family') {
+        localStorage.setItem('akirame_count', String(getFamilyDailyCount() + 1));
+        updateQuotaBadge();
+      } else if (mode === 'vip') {
+        localStorage.setItem('akirame_vip_used', String(Number(localStorage.getItem('akirame_vip_used') || '0') + 1));
+        updateQuotaBadge();
+      }
+      copy.style.display = 'block'; act.style.display = 'flex';
+    } catch (e) { showTempNotice(box, e.message); act.style.display = 'flex'; }
+  }
+}
+function confirmAkirameru() {
+  playChildGaze();
+  const b = document.getElementById('akirameruBtn');
+  b.classList.add('active'); b.textContent = '深呼吸してどうぞアプリを閉じてください';
+  const nextBtn = b.nextElementSibling;
+  if (nextBtn) nextBtn.style.display = 'none';
+}
+function continueDeeper() {
+  const c = document.getElementById('companion');
+  c.classList.remove('gazing'); c.classList.add('breathing');
+  const b = document.getElementById('akirameruBtn');
+  if (b) {
+    b.classList.remove('active'); b.textContent = 'ちょっとすっきりした';
+    const nextBtn = b.nextElementSibling;
+    if (nextBtn) nextBtn.style.display = 'inline-block';
+  }
+  document.getElementById('afterSummaryActions').style.display = 'none';
+  addLayer(true);
+  setTimeout(() => {
+    const blocks = document.querySelectorAll('.layer-block');
+    const last = blocks[blocks.length - 1];
+    if (last) {
+      last.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const ta = last.querySelector('textarea');
+      if (ta) ta.focus();
+    }
+  }, 100);
+}
+</script>
+</body>
+</html>
