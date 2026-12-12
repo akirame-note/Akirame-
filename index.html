@@ -433,13 +433,13 @@ async function requestSummary() {
   playChildGaze();
   const key = localStorage.getItem('geminiApiKey');
   box.textContent = 'ここまでの絵と言葉の連なりを、そのまま映し出しています...'; box.style.display = 'block';
-   if (key) {
-    const parts = [{ text: 'あなたは「評価・肯定・慰め・勝手な結論づけを一切せず、目の前に現れた事実と心の軌跡を静かな鏡のように映し出す」並走者です。これまでの「絵・写真」「言葉」「タグ」を受け止め、絡まっていた糸がどうほぐれ、今どんな本音の輪郭が浮かび上がっているかを、脚色や慰めを一切交えずに短く澄み切った言葉（140〜170文字程度・文字数表記なし）で映し出してください。' }];
+    if (key) {
+    const parts = [{ text: 'あなたは、頭や心の中で絡まった糸を少しほぐして整理するやさしい並走者です。これまでの「絵・写真」「言葉」「タグ」を受け止め、そこから見えてきた今の気持ちや状況の輪郭を、小説のような大げさな表現や詩的な言い回しは一切使わず、等身大の自然な敬語（です・ます調・120〜150文字程度・文字数表記なし）でシンプルに整理して伝えてください。' }];
     if (texts.length) parts.push({ text: '言葉の軌跡：\n' + texts.join('\n↓\n') });
     if (emos.length) parts.push({ text: '選んだタグ：' + emos.join('、') });
     Object.values(layerImages).forEach(im => parts.push({ inline_data: { mime_type: im.mime, data: im.base64 } }));
     try {
-      box.textContent = await callGemini(key, parts, 0.7, 320);
+      box.textContent = await callGemini(key, parts, 0.7, 280);
       const mode = localStorage.getItem('akirame_mode');
       if (mode === 'family') {
         localStorage.setItem('akirame_count', String(getFamilyDailyCount() + 1));
@@ -455,7 +455,7 @@ async function requestSummary() {
 function confirmAkirameru() {
   playChildGaze();
   const b = document.getElementById('akirameruBtn');
-  b.classList.add('active'); b.textContent = 'これで終わる（お疲れさまでした）';
+  b.classList.add('active'); b.textContent = '終わる';
   const nextBtn = b.nextElementSibling;
   if (nextBtn) nextBtn.style.display = 'none';
 }
