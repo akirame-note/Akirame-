@@ -434,7 +434,8 @@ async function requestSummary() {
   const key = localStorage.getItem('geminiApiKey');
   box.textContent = 'ここまでの絵と言葉の連なりを、そのまま映し出しています...'; box.style.display = 'block';
     if (key) {
-    const parts = [{ text: 'あなたは、頭や心の中で絡まった糸を少しほぐして整理するやさしい並走者です。これまでの「絵・写真」「言葉」「タグ」を受け止め、そこから見えてきた今の気持ちや状況の輪郭を、小説のような大げさな表現や詩的な言い回しは一切使わず、等身大の自然な敬語（です・ます調・120〜150文字程度・文字数表記なし）でシンプルに整理して伝えてください。' }];
+       const parts = [{ text: 'あなたは、頭や心の中で絡まった糸を少しほぐして整理する静かな並走者です。「〜してみてください」「〜しましょう」等のアドバイス・指示・励まし・大げさな詩的表現は一切禁止です。これまでの「絵・写真」「言葉」「タグ」の事実だけを受け止め、そこから見えてきた今の気持ちや状況の輪郭を、等身大の自然な敬語（です・ます調・110〜140文字程度・文字数表記なし）でシンプルに映し出してください。' }];
+
     if (texts.length) parts.push({ text: '言葉の軌跡：\n' + texts.join('\n↓\n') });
     if (emos.length) parts.push({ text: '選んだタグ：' + emos.join('、') });
     Object.values(layerImages).forEach(im => parts.push({ inline_data: { mime_type: im.mime, data: im.base64 } }));
