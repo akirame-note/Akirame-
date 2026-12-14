@@ -493,7 +493,7 @@ async function requestSummary() {
     if (emos.length) parts.push({ text: '選んだタグ：' + emos.join('、') });
     Object.values(layerImages).forEach(im => parts.push({ inline_data: { mime_type: im.mime, data: im.base64 } }));
     try {
-      box.textContent = await callGemini(key, parts, 0.3, 280);
+      box.textContent = await callGemini(key, parts, 0.5, 280);
       const mode = localStorage.getItem('akirame_mode');
       if (mode === 'family') {
         localStorage.setItem('akirame_count', String(getFamilyDailyCount() + 1));
