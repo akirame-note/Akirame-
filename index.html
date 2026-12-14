@@ -356,7 +356,8 @@ function addLayer(scroll = false) {
     '<label class="file-btn">📷 写真を撮る<input type="file" accept="image/*" capture="environment" style="display:none" onchange="previewLayerImage(event,' + id + ')"></label>' +
     '<label class="file-btn">🖼️ 画像を選ぶ<input type="file" accept="image/*" style="display:none" onchange="previewLayerImage(event,' + id + ')"></label>' +
     '</div><img class="preview-img" id="img-' + id + '">' +
-          '<textarea class="layer-text" id="text-' + id + '" maxlength="500" placeholder="ここをタップして頭の中にあることをそのまま書いてください…メモを書いて撮っても（なければ書かなくてよい）"></textarea></div>' +
+      '<textarea class="layer-text" id="text-' + id + '" maxlength="500" placeholder="ここをタップして頭の中にあることをそのまま書いてください…メモを書いて撮っても（なければ書かなくてよい）"></textarea></div>' +
+
 
             '<button class="sense-trigger" id="trigger-' + id + '" onclick="processLayer(' + id + ')">今の気持ちをいくつかの言葉にしてみる</button>' +
 
