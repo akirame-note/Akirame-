@@ -458,12 +458,7 @@ async function onSelectChip(btn, id) {
     const img = layerImages[id];
     const key = localStorage.getItem('geminiApiKey');
     if (key) {
-      hint.textContent = '・ その手触りを静かに見つめています... ・'; hint.style.display = 'block';
-      const parts = [{ text: 'あなたは、入力された言葉・画像・タグの事実だけを静かに整理して映し出す鏡のような存在です。【絶対厳守】1. 書かれていない背景（恋愛、別れ、仕事、過去の出来事など）を想像・推測・捏造することは一切禁止します。ただし、前の入力に自分の状況や出来事が書かれていて、続く入力に「15〜99の数字（例：28）」だけが書かれている場合は、文脈から自然な「年齢（28歳）」としてつなげて読み取ってください。2. 「受け止めます」「寄り添います」「感じます」といったカウンセラーのような言葉や、「〜しましょう」などのアドバイスも一切使わないでください。3. 入力が短い場合は無理に話を膨らませず、書かれた事実と選ばれたタグだけを50〜90文字程度の簡潔で自然な日本語（です・ます調・文字数表記なし）でそのまま映し出してください。' }];
-
-      if (txt) parts.push({ text: '元のコメント：' + txt });
-      if (img) parts.push({ inline_data: { mime_type: img.mime, data: img.base64 } });
-      try { hint.textContent = await callGemini(key, parts, 0.7, 160); } catch (e) { showTempNotice(hint, e.message); }
+ 
     }
   }
 }
