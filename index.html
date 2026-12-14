@@ -410,7 +410,8 @@ async function processLayer(id) {
     try { ans.textContent = await callGemini(key, parts, 0.7, 350); ans.style.display = 'block'; } catch (e) { showTempNotice(ans, e.message); }
     trig.style.display = 'none'; addLayer(true); return;
   }
-  const parts = [{ text: 'あなたは静かな鏡のような並走者です。絵・写真の見たままの情景・質感やコメントの事実をそのままくみ取り、ネガティブにもポジティブにも偏らず勝手に結論づけず、見たままの様子や空気感を表す短い言葉（各3〜10文字）を6つ生成してください。前置き文や番号は一切書かず、単語・短いフレーズだけを「、」区切りで6つ出力してください。' }];
+     const parts = [{ text: 'あなたは静かな鏡のような並走者です。絵・写真の見たままの情景・質感やコメントの事実をそのままくみ取り、勝手な結論づけやアドバイスをせず、今の空気感や心の様子を表す美しいフレーズ（3〜7文字程度の自然な名詞句・形容詞句のみ。「〜という」「〜の」などで途切れる不自然な断片や助詞だけの言葉は厳禁）を6個、読点（、）区切りだけで出力してください。例：立ち尽くす時間、答えのない問い、途方に暮れる夜' }];
+
   if (txt) parts.push({ text: 'コメント：' + txt });
   if (img) parts.push({ inline_data: { mime_type: img.mime, data: img.base64 } });
   try {
