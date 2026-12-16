@@ -363,10 +363,11 @@ async function callGemini(apiKey, parts, temp = 0.7, tokens = 400) {
   const data = await res.json();
   if (!res.ok) {
     const rawMsg = data.error ? data.error.message : '';
-    if (res.status === 429 || /quota|rate|limit|exhausted/i.test(rawMsg)) {
-      throw new Error('現在混み合っています。少し時間を置いて（または翌日以降に）お試しください。');
-    }
-    throw new Error(rawMsg || '通信エラーが発生しました。');
+         if (res.status === 429 || res.status === 503 || /quota|rate|limit|exhausted|demand|overloaded|unavailable/i.test(rawMsg)) {
+        throw new Error('現在アクセスが混み合っています。少し時間を置いてからもう一度お試しください。');
+      }
+      throw new Error('通信が一時的に不安定です。少し時間を置いてからもう一度お試しください。');
+
   }
   return data.candidates[0].content.parts[0].text.trim().replace(/[（(]\s*\d+\s*文字\s*[）)]\s*$/g, '').trim();
 }
