@@ -509,7 +509,9 @@ async function requestSummary() {
     if (emos.length) parts.push({ text: '選んだタグ：' + emos.join('、') });
     Object.values(layerImages).forEach(im => parts.push({ inline_data: { mime_type: im.mime, data: im.base64 } }));
     try {
-      box.textContent = await callGemini(key, parts, 0.5, 280);
+              const resText = await callGemini(key, parts, 0.5, 280);
+        box.textContent = resText + '\n\n今のあなたの心の輪郭が見えてきましたね。この言葉たちが今どんな星の巡りの中にいるのかは、また大名の部屋でじっくり星を読み解きながらお話ししましょう。';
+
       const mode = localStorage.getItem('akirame_mode');
       if (mode === 'family') {
         localStorage.setItem('akirame_count', String(getFamilyDailyCount() + 1));
