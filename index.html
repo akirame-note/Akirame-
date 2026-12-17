@@ -295,6 +295,11 @@ function unlockWithPass() {
       localStorage.setItem('akirame_vip_exp', String(Date.now() + VIP_VALID_DAYS * 86400000));
       localStorage.setItem('akirame_vip_used', '0');
     }
+           if (isVipExpired() || getVipRemaining() <= 0) {
+      document.getElementById('passMsg').innerHTML = getVipEndingHtml();
+      return;
+    }
+
     localStorage.removeItem('akirame_pass_fail');
     updateQuotaBadge();
     closeIntro();
