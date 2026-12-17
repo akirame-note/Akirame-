@@ -378,10 +378,8 @@ async function callGemini(apiKey, parts, temp = 0.7, tokens = 400) {
   const data = await res.json();
   if (!res.ok) {
     const rawMsg = data.error ? data.error.message : '';
-         if (res.status === 429 || res.status === 503 || /quota|rate|limit|exhausted|demand|overloaded|unavailable/i.test(rawMsg)) {
-        throw new Error('現在アクセスが混み合っています。少し時間を置いてからもう一度お試しください。');
-      }
-      throw new Error('通信が一時的に不安定です。少し時間を置いてからもう一度お試しください。');
+      throw new Error('今、たくさんの方が心の整理をしているようです🌙 少し深呼吸をして、1分ほど待ってからもう一度ボタンを押してみてくださいね。');
+
 
   }
   return data.candidates[0].content.parts[0].text.trim().replace(/[（(]\s*\d+\s*文字\s*[）)]\s*$/g, '').trim();
