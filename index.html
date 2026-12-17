@@ -195,9 +195,12 @@ function updateQuotaBadge() {
   } else if (mode === 'vip') {
     if (isVipExpired()) {
       badge.textContent = '特別チケット：有効期限終了';
+        } else if (getVipRemaining() === 1) {
+      badge.textContent = '特別チケット：今回が最後の1回です（' + formatExpDate() + '）';
     } else {
       badge.textContent = '特別チケット：残り' + getVipRemaining() + '回（' + formatExpDate() + '）';
     }
+
   } else {
     badge.textContent = '';
   }
