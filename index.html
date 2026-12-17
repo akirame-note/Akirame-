@@ -531,7 +531,8 @@ async function requestSummary() {
         }
         const isLastVip = (mode === 'vip' && getVipRemaining() === 0);
         box.textContent = isLastVip
-          ? resText + '\n\n今のあなたの心の輪郭が見えてきましたね。この言葉たちが今どんな星の巡りの中にいるのかは、また大名の部屋でじっくり星を読み解きながらお話ししましょう。'
+               ? resText + '\n\n今のあなたの心の輪郭が見えてきましたね。この言葉たちが今どんな星の巡りの中にいるのかは、いつかまた大名の部屋でじっくり星を読み解きながらお話ししましょう。'
+
           : resText;
         copy.style.display = 'block'; act.style.display = 'flex';
 
